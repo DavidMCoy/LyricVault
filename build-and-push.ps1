@@ -6,7 +6,7 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:PATH"
 
 Set-Location "C:\projects\active\LyricVault"
 
-Write-Host "1/5 Building web assets (v1.9.1)..." -ForegroundColor Cyan
+Write-Host "1/5 Building web assets (v1.9.2)..." -ForegroundColor Cyan
 & npm.cmd run build
 
 Write-Host "2/5 Syncing Capacitor Android project..." -ForegroundColor Cyan
@@ -20,9 +20,9 @@ Set-Location "C:\projects\active\LyricVault"
 Write-Host "4/5 Copying APK to LyricVault.apk..." -ForegroundColor Cyan
 Copy-Item "android\app\build\outputs\apk\debug\app-debug.apk" -Destination "LyricVault.apk" -Force
 
-Write-Host "5/5 Committing and pushing v1.9.1 to GitHub..." -ForegroundColor Cyan
+Write-Host "5/5 Committing and pushing v1.9.2 to GitHub..." -ForegroundColor Cyan
 git add -A
-git commit -m "feat: restore Playlist tab on bottom navigation bar and surface Starter Songbook card (v1.9.1)"
+git commit -m "feat: add dedicated Playlist detail page and Index-style Look Up header (v1.9.2)"
 git push origin main
 
-Write-Host "DONE! v1.9.1 is built and pushed to GitHub." -ForegroundColor Green
+Write-Host "DONE! v1.9.2 is built and pushed to GitHub." -ForegroundColor Green

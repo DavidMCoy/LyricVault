@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search, Sparkles, Loader2, BookmarkPlus, AlertCircle, X,
-  User, Music2, PlusCircle, ArrowUpDown
+  Users, List, Music2, PlusCircle, ArrowUpDown
 } from 'lucide-react';
 import { SearchResultItem, Song } from '../types/lyrics';
 import {
@@ -19,11 +19,21 @@ interface SearchLyricsProps {
   isOnline: boolean;
 }
 
+type SearchMode = 'artist' | 'song';
+
+const SEARCH_MODE_STORAGE_KEY = 'lyricvault_lookup_search_mode_v1';
+
 export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnline }) => {
+  const [searchMode, setSearchMode] = useState<SearchMode>(() => {
+    try {
+      const saved = localStorage.getItem(SEARCH_MODE_STORAGE_KEY);
+      if (saved === 'artist' || saved === 'song') return saved;
+    } catch {
+      // Ignore storage error
+    }
+    return 'artist';
+  });
   const [query, setQuery] = useState('');
-  const [artistFilter, setArtistFilter] = useState('');
-  const [trackFilter, setTrackFilter] = useState('');
-  const [showStructuredFields, setShowStructuredFields] = useState(false);
 
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [duplicatesRemoved, setDuplicatesRemoved] = useState(0);
@@ -40,7 +50,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
   const [error, setError] = useState<string | null>(null);
   const [savedSongIds, setSavedSongIds] = useState<Set<string>>(new Set());
   const [previewItem, setPreviewItem] = useState<SearchResultItem | null>(null);
-  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [searchHistory, setSearchHistory] = useState<{ query: string; mode?: SearchMode }[]>([]);
 
   // Load saved song IDs from IndexedDB
   useEffect(() => {
@@ -55,25 +65,46 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
 
   const loadSearchHistory = async () => {
     try {
-      const history = await db.searchHistory.orderBy('timestamp').reverse().limit(6).toArray();
-      setSearchHistory(history.map(h => h.query));
+      const history = await db.searchHistory.orderBy('timestamp').reverse().limit(20).toArray();
+      const seen = new Set<string>();
+      const unique: { query: string; mode?: SearchMode }[] = [];
+      for (const h of history) {
+        const cleanQuery = h.query.trim();
+        if (!cleanQuery) continue;
+        const key = `${h.mode || 'any'}::${cleanQuery.toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push({ query: cleanQuery, mode: h.mode });
+          if (unique.length >= 6) break;
+        }
+      }
+      setSearchHistory(unique);
     } catch (e) {
       console.error(e);
     }
   };
 
-  const handleSearch = async (overrideOpts?: SearchOptions) => {
-    const opts: SearchOptions = overrideOpts || {
-      query: query.trim(),
-      artistName: artistFilter.trim(),
-      trackName: trackFilter.trim(),
-    };
+  const persistSearchMode = (nextMode: SearchMode) => {
+    setSearchMode(nextMode);
+    try {
+      localStorage.setItem(SEARCH_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  const handleSearch = async (overrideOpts?: SearchOptions, overrideMode?: SearchMode) => {
+    const effectiveMode = overrideMode ?? searchMode;
+    const trimmed = query.trim();
+    const opts: SearchOptions =
+      overrideOpts ||
+      (effectiveMode === 'artist' ? { artistName: trimmed } : { trackName: trimmed });
 
     const hasInput = Boolean(opts.query || opts.artistName || opts.trackName);
     if (!hasInput) return;
 
     if (!isOnline) {
-      setError('You are currently offline. Please connect to the internet to search LRCLIB or check your saved Library.');
+      setError('You are currently offline. Please connect to the internet to search LRCLIB or check your saved Index.');
       return;
     }
 
@@ -86,10 +117,19 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
     setActiveSearchOpts(opts);
 
     const historyLabel = [opts.artistName, opts.trackName, opts.query].filter(Boolean).join(' — ');
+    const historyMode: SearchMode | undefined = opts.artistName && !opts.trackName
+      ? 'artist'
+      : opts.trackName && !opts.artistName
+        ? 'song'
+        : undefined;
 
     try {
       if (historyLabel) {
-        await db.searchHistory.add({ query: historyLabel, timestamp: Date.now() });
+        await db.searchHistory.add({
+          query: historyLabel,
+          mode: historyMode,
+          timestamp: Date.now(),
+        });
         loadSearchHistory();
       }
 
@@ -98,12 +138,24 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
       setDuplicatesRemoved(response.duplicatesRemoved);
 
       if (response.results.length === 0) {
-        setError(`No lyrics found for "${historyLabel}". Try adjusting the artist or song title.`);
+        setError(`No lyrics found for "${historyLabel}". Try switching between By Artist and By Song or adjusting the spelling.`);
       }
     } catch (err: any) {
       setError(err.message || 'Failed to fetch lyrics from LRCLIB.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleChangeSearchMode = (nextMode: SearchMode) => {
+    persistSearchMode(nextMode);
+    const trimmed = query.trim();
+    if (trimmed && (results.length > 0 || error)) {
+      const nextOpts: SearchOptions =
+        nextMode === 'artist' ? { artistName: trimmed } : { trackName: trimmed };
+      handleSearch(nextOpts, nextMode);
+    } else {
+      setError(null);
     }
   };
 
@@ -178,40 +230,72 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
     } catch (e) {}
   };
 
-  const quickPicks = ['The Beatles', 'Eagles', 'Queen', 'Fleetwood Mac', 'Led Zeppelin'];
+  const quickArtistPicks = ['The Beatles', 'Eagles', 'Queen', 'Fleetwood Mac', 'Led Zeppelin'];
+  const quickSongPicks = ['Blackbird', 'Hotel California', 'Bohemian Rhapsody', 'Landslide', 'Stairway to Heaven'];
 
   return (
-    <div className="p-4 max-w-2xl mx-auto space-y-4 pb-36 animate-fade-in">
-      {/* Search Input Box + Artist/Song Filter Fields */}
+    <div className="p-3 sm:p-4 max-w-2xl mx-auto space-y-3.5 pb-36 animate-fade-in">
+      {/* Mirrored "By Artist | By Song" Header Switch + Search Bar */}
       <div className="space-y-2.5">
+        <div className="grid grid-cols-2 gap-1.5 bg-surface border border-paper-border rounded-2xl p-1 shadow-sm">
+          <button
+            type="button"
+            onClick={() => handleChangeSearchMode('artist')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 ${
+              searchMode === 'artist'
+                ? 'bg-accent text-accent-ink shadow-sm'
+                : 'text-ink-muted hover:text-ink hover:bg-inset/60'
+            }`}
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span>By Artist</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleChangeSearchMode('song')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 ${
+              searchMode === 'song'
+                ? 'bg-accent text-accent-ink shadow-sm'
+                : 'text-ink-muted hover:text-ink hover:bg-inset/60'
+            }`}
+          >
+            <List className="w-4 h-4 shrink-0" />
+            <span>By Song</span>
+          </button>
+        </div>
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSearch();
           }}
-          className="space-y-2.5"
+          className="relative flex items-center"
         >
-          <div className="relative flex items-center">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search song, artist, or lyrics..."
-              className="w-full bg-elevated border border-paper-border focus:border-accent rounded-2xl py-3.5 pl-11 pr-24 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/20 shadow-sm"
-            />
-            <Search className="w-5 h-5 text-ink-subtle absolute left-3.5 pointer-events-none" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              searchMode === 'artist'
+                ? 'Look up artist name (e.g. Eagles, The Beatles)...'
+                : 'Look up song title or lyrics (e.g. Hotel California)...'
+            }
+            className="w-full bg-elevated border border-paper-border focus:border-accent rounded-xl py-2.5 pl-9 pr-28 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/20 shadow-sm"
+          />
+          <Search className="w-3.5 h-3.5 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 
-            {(query || artistFilter || trackFilter) && (
+          <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            {query && (
               <button
                 type="button"
                 onClick={() => {
                   setQuery('');
-                  setArtistFilter('');
-                  setTrackFilter('');
                   setResults([]);
+                  setError(null);
                   setLastExpandedAdded(null);
                 }}
-                className="absolute right-20 p-1.5 text-ink-subtle hover:text-ink"
+                aria-label="Clear search"
+                className="p-1 text-ink-subtle hover:text-ink rounded-lg"
                 title="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -220,55 +304,16 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
 
             <button
               type="submit"
-              disabled={isLoading || (!query.trim() && !artistFilter.trim() && !trackFilter.trim())}
-              className="absolute right-2 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-ink font-bold text-xs flex items-center gap-1 transition-all active:scale-95 shadow-sm"
+              disabled={isLoading || !query.trim()}
+              className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-ink font-bold text-xs flex items-center gap-1 transition-all active:scale-95 shadow-sm"
             >
               {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Search'}
             </button>
           </div>
-
-          {/* Toggle for Dedicated Artist & Song Title Filter Fields */}
-          <div className="flex items-center justify-between px-1">
-            <button
-              type="button"
-              onClick={() => setShowStructuredFields(!showStructuredFields)}
-              className="text-xs font-semibold text-accent hover:text-accent-hover flex items-center gap-1.5"
-            >
-              <User className="w-3.5 h-3.5" />
-              {showStructuredFields
-                ? 'Hide Artist / Song Title Filters'
-                : 'Search Specifically by Artist or Song Title'}
-            </button>
-          </div>
-
-          {showStructuredFields && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-surface border border-paper-border rounded-2xl p-3 shadow-sm">
-              <div className="relative">
-                <User className="w-4 h-4 text-accent absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={artistFilter}
-                  onChange={(e) => setArtistFilter(e.target.value)}
-                  placeholder="Artist name (e.g. Eagles, Beatles)..."
-                  className="w-full bg-elevated border border-paper-border focus:border-accent rounded-xl py-2.5 pl-9 pr-3 text-xs text-ink placeholder-ink-subtle focus:outline-none"
-                />
-              </div>
-              <div className="relative">
-                <Music2 className="w-4 h-4 text-sage absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={trackFilter}
-                  onChange={(e) => setTrackFilter(e.target.value)}
-                  placeholder="Song title (optional)..."
-                  className="w-full bg-elevated border border-paper-border focus:border-sage rounded-xl py-2.5 pl-9 pr-3 text-xs text-ink placeholder-ink-subtle focus:outline-none"
-                />
-              </div>
-            </div>
-          )}
         </form>
       </div>
 
-      {/* Search History & Quick Picks */}
+      {/* Search History & Suggested Searches */}
       {results.length === 0 && !isLoading && (
         <div className="space-y-4 pt-2">
           {searchHistory.length > 0 && (
@@ -280,15 +325,36 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
                 {searchHistory.map((item, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => {
-                      setQuery(item);
-                      setArtistFilter('');
-                      setTrackFilter('');
-                      handleSearch({ query: item });
+                      if (item.mode) {
+                        persistSearchMode(item.mode);
+                        setQuery(item.query);
+                        handleSearch(
+                          item.mode === 'artist'
+                            ? { artistName: item.query }
+                            : { trackName: item.query },
+                          item.mode
+                        );
+                      } else if (item.query.includes(' — ')) {
+                        const cleaned = item.query.replace(/\s*—\s*/g, ' ');
+                        setQuery(cleaned);
+                        handleSearch({ query: cleaned });
+                      } else {
+                        setQuery(item.query);
+                        handleSearch(
+                          searchMode === 'artist'
+                            ? { artistName: item.query }
+                            : { trackName: item.query },
+                          searchMode
+                        );
+                      }
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-surface hover:bg-inset border border-paper-border text-xs text-ink transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-surface hover:bg-inset border border-paper-border text-xs text-ink transition-colors flex items-center gap-1.5"
                   >
-                    {item}
+                    {item.mode === 'artist' && <Users className="w-3 h-3 text-accent shrink-0" />}
+                    {item.mode === 'song' && <Music2 className="w-3 h-3 text-sage shrink-0" />}
+                    <span>{item.query}</span>
                   </button>
                 ))}
               </div>
@@ -298,18 +364,21 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
           <div>
             <p className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-accent" />
-              <span>Popular Artist Catalogs</span>
+              <span>
+                {searchMode === 'artist' ? 'Popular Artist Catalogs' : 'Suggested Song Lookups'}
+              </span>
             </p>
             <div className="flex flex-wrap gap-2">
-              {quickPicks.map((pick, idx) => (
+              {(searchMode === 'artist' ? quickArtistPicks : quickSongPicks).map((pick, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => {
-                    setArtistFilter(pick);
-                    setQuery('');
-                    setTrackFilter('');
-                    setShowStructuredFields(true);
-                    handleSearch({ artistName: pick });
+                    setQuery(pick);
+                    handleSearch(
+                      searchMode === 'artist' ? { artistName: pick } : { trackName: pick },
+                      searchMode
+                    );
                   }}
                   className="px-3 py-1.5 rounded-xl bg-surface hover:bg-accent-soft border border-paper-border hover:border-accent-border text-xs text-ink hover:text-accent transition-all"
                 >
@@ -322,10 +391,16 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
           <div className="bg-surface border border-paper-border rounded-2xl p-4 mt-6 shadow-sm">
             <div className="flex items-center gap-2 text-accent font-serif font-bold text-sm mb-1">
               <Sparkles className="w-4 h-4" />
-              <span>Expanded Artist Catalog Search</span>
+              <span>
+                {searchMode === 'artist'
+                  ? 'Expanded Artist Catalog Search'
+                  : 'Title & Lyric Line Matching'}
+              </span>
             </div>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Automatically removes duplicate album/remaster versions and pulls multiple batches from LRCLIB so you can browse 50–100+ unique songs per artist.
+              {searchMode === 'artist'
+                ? 'Automatically removes duplicate album/remaster versions and pulls multiple batches from LRCLIB so you can browse 50–100+ unique songs per artist.'
+                : 'Finds clean lyric sheets by song title or remembered phrase while filtering out duplicate remasters automatically.'}
             </p>
           </div>
         </div>

@@ -7,7 +7,7 @@ import { QuotesView } from './components/QuotesView';
 import { PlaylistsView, AddToPlaylistModal } from './components/PlaylistModal';
 import { LrcEditor } from './components/LrcEditor';
 import { SettingsView } from './components/SettingsView';
-import { Song } from './types/lyrics';
+import { Song, Playlist } from './types/lyrics';
 import { initDatabaseDefaults, getLocalSongs } from './services/db';
 import { syncThemeMeta, subscribeToThemeChanges } from './utils/theme';
 
@@ -24,6 +24,7 @@ export function App() {
   const [editingSong, setEditingSong] = useState<Song | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
   const [songForPlaylist, setSongForPlaylist] = useState<Song | null>(null);
+  const [activePlaylist, setActivePlaylist] = useState<Playlist | null>(null);
 
   // Sync theme meta & initialize offline IndexedDB defaults and restore open binder tabs
   useEffect(() => {
@@ -167,7 +168,7 @@ export function App() {
       case 'search': return 'Look Up Lyrics';
       case 'library': return 'Oh, That Song';
       case 'quotes': return 'Quotes & Sparks';
-      case 'playlists': return 'Playlists';
+      case 'playlists': return activePlaylist ? activePlaylist.name : 'Playlists';
       case 'player': return 'Lyric Notebook';
       case 'settings': return 'Journal Settings';
       default: return 'Oh, That Song';
@@ -188,7 +189,17 @@ export function App() {
           onBack={
             currentTab === 'settings'
               ? () => setCurrentTab('library')
-              : undefined
+              : currentTab === 'playlists' && activePlaylist
+                ? () => {
+                    setActivePlaylist(null);
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                  }
+                : undefined
+          }
+          backLabel={
+            currentTab === 'playlists' && activePlaylist
+              ? 'Back to Playlists'
+              : 'Back to Index'
           }
         />
       )}
@@ -228,6 +239,8 @@ export function App() {
 
             {currentTab === 'playlists' && (
               <PlaylistsView
+                activePlaylist={activePlaylist}
+                onActivePlaylistChange={setActivePlaylist}
                 onSelectSong={handleSelectSong}
                 onOpenSetlistAsTabs={handleOpenSetlistAsTabs}
               />
@@ -269,7 +282,14 @@ export function App() {
       {!isEditorOpen && (
         <BottomNavigation
           currentTab={currentTab}
-          onSelectTab={(tab) => setCurrentTab(tab)}
+          onSelectTab={(tab) => {
+            if (tab === 'playlists' && currentTab === 'playlists' && activePlaylist) {
+              setActivePlaylist(null);
+              window.scrollTo({ top: 0, behavior: 'auto' });
+              return;
+            }
+            setCurrentTab(tab);
+          }}
           isOnline={isOnline}
           hasActiveSong={Boolean(activeSong)}
           activeSongTitle={activeSong?.trackName}

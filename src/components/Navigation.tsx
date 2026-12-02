@@ -76,6 +76,7 @@ interface HeaderProps {
   onOpenSettings?: () => void;
   isSettingsActive?: boolean;
   onBack?: () => void;
+  backLabel?: string;
   rightAction?: React.ReactNode;
 }
 
@@ -85,6 +86,7 @@ export const AppHeader: React.FC<HeaderProps> = ({
   onOpenSettings,
   isSettingsActive = false,
   onBack,
+  backLabel = 'Back',
   rightAction,
 }) => {
   return (
@@ -93,7 +95,7 @@ export const AppHeader: React.FC<HeaderProps> = ({
         {onBack ? (
           <button
             onClick={onBack}
-            aria-label="Back to Index"
+            aria-label={backLabel}
             className="w-8 h-8 rounded-xl bg-inset hover:bg-accent-soft border border-paper-border flex items-center justify-center text-ink transition-colors active:scale-95 shrink-0"
           >
             <ArrowLeft className="w-4 h-4 text-accent" />

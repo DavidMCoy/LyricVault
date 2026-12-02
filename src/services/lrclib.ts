@@ -109,7 +109,7 @@ async function fetchLrclibEndpoint(params: URLSearchParams, timeoutMs = 10000): 
     const response = await fetch(url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'OhThatSong-Android/1.9.1 (https://github.com/DavidMCoy/LyricVault)',
+        'User-Agent': 'OhThatSong-Android/1.9.2 (https://github.com/DavidMCoy/LyricVault)',
       },
     });
     clearTimeout(timeoutId);

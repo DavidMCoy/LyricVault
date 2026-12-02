@@ -21,6 +21,7 @@ export interface AudioBlobRecord {
 export interface SearchHistoryItem {
   id?: number;
   query: string;
+  mode?: 'artist' | 'song';
   timestamp: number;
 }
 
