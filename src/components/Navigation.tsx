@@ -8,6 +8,7 @@ import {
   WifiOff,
   Quote,
   ArrowLeft,
+  ListMusic,
 } from 'lucide-react';
 
 export type NavTab = 'search' | 'library' | 'playlists' | 'player' | 'quotes' | 'settings';
@@ -28,6 +29,7 @@ export const BottomNavigation: React.FC<NavigationProps> = ({
 }) => {
   const tabs: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'library', label: 'Index', icon: <BookMarked className="w-5 h-5" /> },
+    { id: 'playlists', label: 'Playlist', icon: <ListMusic className="w-5 h-5" /> },
     { id: 'player', label: 'Notebook', icon: <BookOpen className="w-5 h-5" /> },
     { id: 'quotes', label: 'Quotes', icon: <Quote className="w-5 h-5" /> },
     { id: 'search', label: 'Look Up', icon: <Search className="w-5 h-5" /> },
@@ -35,15 +37,14 @@ export const BottomNavigation: React.FC<NavigationProps> = ({
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-paper-border pb-safe-nav shadow-sm">
-      <div className="max-w-md mx-auto flex items-center justify-around px-3 pt-2 pb-1">
+      <div className="max-w-md mx-auto flex items-center justify-around px-1.5 pt-2 pb-1">
         {tabs.map((tab) => {
-          const isActive =
-            currentTab === tab.id || (tab.id === 'library' && currentTab === 'playlists');
+          const isActive = currentTab === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative flex flex-col items-center justify-center flex-1 py-1.5 px-2 rounded-xl transition-all duration-200 active:scale-95 ${
+              className={`relative flex flex-col items-center justify-center flex-1 py-1.5 px-1 rounded-xl transition-all duration-200 active:scale-95 ${
                 isActive
                   ? 'text-accent font-bold'
                   : 'text-ink-muted hover:text-ink'
@@ -57,7 +58,7 @@ export const BottomNavigation: React.FC<NavigationProps> = ({
                   </span>
                 )}
               </div>
-              <span className="text-[11px] mt-1 tracking-tight">{tab.label}</span>
+              <span className="text-[11px] mt-1 tracking-tight whitespace-nowrap">{tab.label}</span>
               {isActive && (
                 <div className="w-6 h-1 bg-accent rounded-full mt-0.5 animate-fade-in" />
               )}

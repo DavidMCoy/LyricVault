@@ -5,7 +5,6 @@ import {
   Star,
   Music,
   FileUp,
-  FolderPlus,
   Users,
   List,
   ChevronDown,
@@ -30,7 +29,7 @@ interface LibraryViewProps {
   onSelectSong: (song: Song) => void;
   onEditSong: (song: Song) => void;
   onCreateNew: () => void;
-  onOpenPlaylists: () => void;
+  onOpenPlaylists?: () => void;
   onAddToPlaylist: (song: Song) => void;
   openSongs?: Song[];
   activeSongId?: string;
@@ -58,7 +57,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   onSelectSong,
   onEditSong,
   onCreateNew,
-  onOpenPlaylists,
   onAddToPlaylist,
   openSongs = [],
   activeSongId,
@@ -318,14 +316,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             New Lyric Sheet
           </button>
         </div>
-
-        <button
-          onClick={onOpenPlaylists}
-          className="px-3 py-1.5 rounded-xl bg-surface hover:bg-accent-soft border border-paper-border text-xs font-bold text-accent flex items-center gap-1.5 active:scale-95 transition-all shadow-sm"
-        >
-          <FolderPlus className="w-3.5 h-3.5" />
-          Setlists
-        </button>
       </div>
 
       {/* Prominent Labeled "By Artist | By Song" Index Switch + Filter Box */}

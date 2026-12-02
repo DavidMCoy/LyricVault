@@ -167,7 +167,7 @@ export function App() {
       case 'search': return 'Look Up Lyrics';
       case 'library': return 'Oh, That Song';
       case 'quotes': return 'Quotes & Sparks';
-      case 'playlists': return 'Setlists';
+      case 'playlists': return 'Playlists';
       case 'player': return 'Lyric Notebook';
       case 'settings': return 'Journal Settings';
       default: return 'Oh, That Song';
@@ -186,7 +186,7 @@ export function App() {
           }
           isSettingsActive={currentTab === 'settings'}
           onBack={
-            currentTab === 'settings' || currentTab === 'playlists'
+            currentTab === 'settings'
               ? () => setCurrentTab('library')
               : undefined
           }
@@ -215,7 +215,6 @@ export function App() {
                 onSelectSong={handleSelectSong}
                 onEditSong={handleEditSong}
                 onCreateNew={handleCreateNewSong}
-                onOpenPlaylists={() => setCurrentTab('playlists')}
                 onAddToPlaylist={(song) => setSongForPlaylist(song)}
                 openSongs={openSongs}
                 activeSongId={activeSong?.id}

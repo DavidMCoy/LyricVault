@@ -141,41 +141,72 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
     loadPlaylists();
   };
 
+  const hasStarterPack = playlists.some((p) => p.id === 'pl-starter-pack');
+
   return (
     <div className="p-4 max-w-2xl mx-auto space-y-4 pb-36 animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="font-serif text-base font-bold text-ink flex items-center gap-2">
           <ListMusic className="w-5 h-5 text-accent" />
-          Setlists & Playlists
+          Playlists
         </h2>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleImportStarterPack}
-            disabled={isSyncingStarter}
-            className="px-2.5 py-1.5 rounded-xl bg-sage-soft hover:opacity-90 border border-sage-border text-sage text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all"
-            title="Import Copyright-Free Starter Pack"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            {isSyncingStarter ? 'Syncing...' : `Sync Starter Pack (${STARTER_PACK_SONG_COUNT})`}
-          </button>
+          {hasStarterPack && (
+            <button
+              onClick={handleImportStarterPack}
+              disabled={isSyncingStarter}
+              className="px-2.5 py-1.5 rounded-xl bg-sage-soft hover:opacity-90 border border-sage-border text-sage text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all"
+              title="Import Copyright-Free Starter Pack"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {isSyncingStarter ? 'Syncing...' : `Sync Starter Pack (${STARTER_PACK_SONG_COUNT})`}
+            </button>
+          )}
           <button
             onClick={() => setIsCreating(true)}
             className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-xs font-bold flex items-center gap-1 active:scale-95 shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
-            New Setlist
+            New Playlist
           </button>
         </div>
       </div>
 
+      {/* Prominent One-Tap Starter Songbook Callout (for existing upgraders) */}
+      {!hasStarterPack && (
+        <div className="bg-surface border border-accent-border rounded-2xl p-4 space-y-3 shadow-sm animate-fade-in">
+          <div className="flex items-start gap-2.5">
+            <Sparkles className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="font-serif text-sm font-bold text-ink">
+                Starter Songbook Available ({STARTER_PACK_SONG_COUNT} Copyright-Free Songs)
+              </h3>
+              <p className="text-xs text-ink-muted leading-relaxed">
+                Includes 107 pre-1931 Public Domain standards, blues, folk &amp; hymns plus 20 Modern Indie (CC BY 4.0) tracks across 4 curated playlists. Adds safely without touching your existing songs.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleImportStarterPack}
+            disabled={isSyncingStarter}
+            className="w-full py-2.5 px-3 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-60 text-accent-ink text-xs font-bold flex items-center justify-center gap-2 active:scale-98 transition-all shadow-sm"
+          >
+            <Sparkles className="w-4 h-4" />
+            {isSyncingStarter
+              ? 'Adding Starter Playlists...'
+              : `Add Starter Playlists (${STARTER_PACK_SONG_COUNT} Songs)`}
+          </button>
+        </div>
+      )}
+
       {/* Create Playlist Form */}
       {isCreating && (
         <div className="bg-elevated border border-paper-border rounded-2xl p-4 space-y-3 animate-fade-in shadow-md">
-          <h3 className="font-serif text-xs font-bold text-ink">Create New Setlist / Playlist</h3>
+          <h3 className="font-serif text-xs font-bold text-ink">Create New Playlist</h3>
           <input
             type="text"
-            placeholder="Playlist name (e.g. Acoustic Gig Set)"
+            placeholder="Playlist name (e.g. Favorites or Acoustic Set)"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             className="w-full bg-surface border border-paper-border rounded-xl px-3 py-2 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent"
@@ -257,9 +288,9 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                   <button
                     onClick={() => onOpenSetlistAsTabs(playlistSongs)}
                     className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95"
-                    title="Open setlist songs as Notebook tabs in order"
+                    title="Open playlist songs as Notebook tabs in order"
                   >
-                    <BookOpen className="w-3.5 h-3.5" /> Open Setlist in Tabs
+                    <BookOpen className="w-3.5 h-3.5" /> Open Playlist in Tabs
                   </button>
                 )}
                 <button
@@ -274,7 +305,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
 
           {playlistSongs.length === 0 ? (
             <p className="text-xs text-ink-muted py-4 text-center">
-              No songs in this setlist yet. Go to your Index to add songs!
+              No songs in this playlist yet. Go to your Index to add songs!
             </p>
           ) : (
             <div className="space-y-3">
@@ -353,7 +384,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({ song, on
       <div className="bg-elevated border border-paper-border rounded-3xl w-full max-w-sm p-4 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between border-b border-paper-border pb-3">
           <div className="min-w-0 pr-2">
-            <h3 className="font-serif font-bold text-ink text-sm">Add to Setlist</h3>
+            <h3 className="font-serif font-bold text-ink text-sm">Add to Playlist</h3>
             <p className="text-xs text-ink-muted break-words mt-0.5 leading-snug">
               {song.trackName} <span className="text-ink-subtle">• {song.artistName}</span>
             </p>

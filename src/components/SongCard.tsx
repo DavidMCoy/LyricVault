@@ -119,7 +119,7 @@ export const SongCard: React.FC<SongCardProps> = ({
                       className="w-full text-left px-3.5 py-2.5 text-ink hover:bg-inset flex items-center gap-2.5"
                     >
                       <ListPlus className="w-4 h-4 text-accent" />
-                      Add to Setlist
+                      Add to Playlist
                     </button>
                   )}
 

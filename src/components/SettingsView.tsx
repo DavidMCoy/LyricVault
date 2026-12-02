@@ -62,7 +62,7 @@ export const SettingsView: React.FC = () => {
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [importStatus, setImportStatus] = useState<string | null>(null);
-  const INSTALLED_VERSION = '1.9.0';
+  const INSTALLED_VERSION = '1.9.1';
   const GITHUB_APK_URL = 'https://github.com/DavidMCoy/LyricVault/raw/main/LyricVault.apk';
   const GITHUB_PKG_URL = 'https://raw.githubusercontent.com/DavidMCoy/LyricVault/main/package.json';
   const [latestGithubVersion, setLatestGithubVersion] = useState<string | null>(null);
@@ -334,7 +334,7 @@ export const SettingsView: React.FC = () => {
                 <ListMusic className="w-3.5 h-3.5" />
               </div>
               <div>
-                <p className="font-semibold text-ink">Setlists & Playlists</p>
+                <p className="font-semibold text-ink">Playlists</p>
                 <p className="text-[10px] text-ink-muted">{stats.playlistsCount} playlists</p>
               </div>
             </div>
@@ -379,7 +379,7 @@ export const SettingsView: React.FC = () => {
         </h3>
 
         <p className="text-xs text-ink-muted leading-relaxed">
-          Export your entire offline library, notes, and setlists into a single JSON file to back up or move to another phone.
+          Export your entire offline library, notes, and playlists into a single JSON file to back up or move to another phone.
         </p>
 
         <button
@@ -538,7 +538,7 @@ export const SettingsView: React.FC = () => {
           <ol className="list-decimal list-inside space-y-1">
             <li>Tap <strong className="text-accent">"Download Latest APK from GitHub"</strong> above.</li>
             <li>Tap the downloaded <strong className="text-ink">LyricVault.apk</strong> in your notifications or Downloads.</li>
-            <li>Tap <strong className="text-sage">"Update"</strong> — Android updates the app while preserving all of your saved songs and setlists!</li>
+            <li>Tap <strong className="text-sage">"Update"</strong> — Android updates the app while preserving all of your saved songs and playlists!</li>
           </ol>
         </div>
       </div>

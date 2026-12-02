@@ -92,7 +92,7 @@ export const LyricsDisplay: React.FC<LyricsDisplayProps> = ({
         </div>
         <p className="font-serif text-base font-bold text-ink">No Lyric Sheet Open</p>
         <p className="text-xs text-ink-muted mt-1 max-w-xs">
-          Select any song from your Notebook Index or Setlists to open its lyric sheet.
+          Select any song from your Notebook Index or Playlists to open its lyric sheet.
         </p>
         <button
           onClick={onBack}
