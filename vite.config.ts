@@ -46,7 +46,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'pwa-192x192.svg', 'pwa-512x512.svg'],
+      includeAssets: ['favicon.svg', 'pwa-192x192.svg', 'pwa-512x512.svg', 'theme-init.js'],
       manifest: {
         name: 'LyricVault - Offline Song Lyric Journal',
         short_name: 'LyricVault',

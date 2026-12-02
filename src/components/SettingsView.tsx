@@ -17,6 +17,7 @@ import {
   Sun,
   Moon,
   Monitor,
+  WifiOff,
 } from 'lucide-react';
 import {
   getStorageStats,
@@ -60,22 +61,42 @@ export const SettingsView: React.FC = () => {
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [importStatus, setImportStatus] = useState<string | null>(null);
-  const INSTALLED_VERSION = '1.8.2';
+  const INSTALLED_VERSION = '1.8.3';
   const GITHUB_APK_URL = 'https://github.com/DavidMCoy/LyricVault/raw/main/LyricVault.apk';
   const GITHUB_PKG_URL = 'https://raw.githubusercontent.com/DavidMCoy/LyricVault/main/package.json';
   const [latestGithubVersion, setLatestGithubVersion] = useState<string | null>(null);
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [updateCheckError, setUpdateCheckError] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
 
   useEffect(() => {
     loadStats();
     if (navigator.onLine) {
       checkGithubUpdate();
     }
-    return subscribeToThemeChanges(() => {
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      setUpdateCheckError(null);
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    const unsubscribeTheme = subscribeToThemeChanges(() => {
       setThemePref(getThemePreference());
       setSystemTheme(getSystemTheme());
     });
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      unsubscribeTheme();
+    };
   }, []);
 
   const handleSelectTheme = (next: ThemePreference) => {
@@ -84,6 +105,12 @@ export const SettingsView: React.FC = () => {
   };
 
   const checkGithubUpdate = async () => {
+    if (!navigator.onLine) {
+      setIsOnline(false);
+      setUpdateCheckError('Offline — activate Wi-Fi or mobile data to check for updates.');
+      return;
+    }
+
     setIsCheckingUpdate(true);
     setUpdateCheckError(null);
     try {
@@ -422,11 +449,20 @@ export const SettingsView: React.FC = () => {
           </div>
           <button
             onClick={checkGithubUpdate}
-            disabled={isCheckingUpdate}
-            className="px-2.5 py-1 rounded-lg bg-elevated hover:bg-inset border border-paper-border text-[11px] font-semibold text-ink flex items-center gap-1.5 active:scale-95 transition-all"
+            disabled={isCheckingUpdate || !isOnline}
+            className="px-2.5 py-1 rounded-lg bg-elevated hover:bg-inset disabled:opacity-50 disabled:cursor-not-allowed border border-paper-border text-[11px] font-semibold text-ink flex items-center gap-1.5 active:scale-95 transition-all"
           >
-            <RefreshCw className={`w-3 h-3 text-accent ${isCheckingUpdate ? 'animate-spin' : ''}`} />
-            {isCheckingUpdate ? 'Checking...' : 'Check for Updates'}
+            {!isOnline ? (
+              <>
+                <WifiOff className="w-3 h-3 text-ink-muted" />
+                <span>Offline</span>
+              </>
+            ) : (
+              <>
+                <RefreshCw className={`w-3 h-3 text-accent ${isCheckingUpdate ? 'animate-spin' : ''}`} />
+                <span>{isCheckingUpdate ? 'Checking...' : 'Check for Updates'}</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -439,12 +475,22 @@ export const SettingsView: React.FC = () => {
             <p className="text-ink-muted">
               Latest on GitHub:{' '}
               <strong className="text-accent font-mono">
-                {latestGithubVersion ? `v${latestGithubVersion}` : isCheckingUpdate ? 'Checking...' : '—'}
+                {latestGithubVersion
+                  ? `v${latestGithubVersion}`
+                  : isCheckingUpdate
+                  ? 'Checking...'
+                  : !isOnline
+                  ? 'Offline'
+                  : '—'}
               </strong>
             </p>
           </div>
           <div>
-            {latestGithubVersion && latestGithubVersion !== INSTALLED_VERSION ? (
+            {!isOnline ? (
+              <span className="px-2.5 py-1 rounded-full bg-inset border border-paper-border text-ink-muted font-bold text-[10px] flex items-center gap-1">
+                <WifiOff className="w-3 h-3" /> Offline
+              </span>
+            ) : latestGithubVersion && latestGithubVersion !== INSTALLED_VERSION ? (
               <span className="px-2.5 py-1 rounded-full bg-accent text-accent-ink font-extrabold text-[10px] uppercase tracking-wider">
                 Update Available
               </span>
@@ -456,23 +502,35 @@ export const SettingsView: React.FC = () => {
           </div>
         </div>
 
-        {updateCheckError && (
+        {!isOnline ? (
+          <p className="text-[11px] text-ink-muted flex items-center gap-1.5">
+            <WifiOff className="w-3.5 h-3.5 text-accent shrink-0" />
+            <span>No internet connection. Activate Wi-Fi or mobile data to check for or download updates.</span>
+          </p>
+        ) : updateCheckError ? (
           <p className="text-[11px] text-accent">{updateCheckError}</p>
-        )}
+        ) : null}
 
         <p className="text-xs text-ink-muted leading-relaxed">
           Download the latest standalone <strong className="text-ink">LyricVault.apk</strong> directly from your GitHub repository from anywhere — no home network or PC server required:
         </p>
 
-        <a
-          href={GITHUB_APK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full py-3 px-4 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-extrabold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm"
-        >
-          <Download className="w-4 h-4 stroke-[2.5]" />
-          Download Latest APK from GitHub
-        </a>
+        {isOnline ? (
+          <a
+            href={GITHUB_APK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-3 px-4 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-extrabold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm"
+          >
+            <Download className="w-4 h-4 stroke-[2.5]" />
+            Download Latest APK from GitHub
+          </a>
+        ) : (
+          <div className="w-full py-3 px-4 rounded-xl bg-inset border border-paper-border text-ink-muted font-bold text-xs flex items-center justify-center gap-2 opacity-75">
+            <WifiOff className="w-4 h-4" />
+            <span>Connect to Internet to Download APK</span>
+          </div>
+        )}
 
         <div className="bg-inset border border-paper-border rounded-xl p-3 text-[11px] text-ink-muted space-y-1.5">
           <p className="font-semibold text-ink">How to Update in Place (Keeps Your Database):</p>
