@@ -12,6 +12,7 @@ import {
 } from '../services/lrclib';
 import { saveSong, getLocalSongs, db } from '../services/db';
 import { SongCard } from './SongCard';
+import { useBackOverlay } from '../utils/navigationHistory';
 import confetti from 'canvas-confetti';
 
 interface SearchLyricsProps {
@@ -50,6 +51,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
   const [error, setError] = useState<string | null>(null);
   const [savedSongIds, setSavedSongIds] = useState<Set<string>>(new Set());
   const [previewItem, setPreviewItem] = useState<SearchResultItem | null>(null);
+  useBackOverlay(Boolean(previewItem), () => setPreviewItem(null));
   const [searchHistory, setSearchHistory] = useState<{ query: string; mode?: SearchMode }[]>([]);
 
   // Load saved song IDs from IndexedDB

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavTab, BottomNavigation, AppHeader } from './components/Navigation';
 import { SearchLyrics } from './components/SearchLyrics';
 import { LibraryView } from './components/LibraryView';
@@ -8,8 +8,20 @@ import { PlaylistsView, AddToPlaylistModal } from './components/PlaylistModal';
 import { LrcEditor } from './components/LrcEditor';
 import { SettingsView } from './components/SettingsView';
 import { Song, Playlist } from './types/lyrics';
-import { initDatabaseDefaults, getLocalSongs } from './services/db';
+import { initDatabaseDefaults, getLocalSongs, db } from './services/db';
 import { syncThemeMeta, subscribeToThemeChanges } from './utils/theme';
+import {
+  NavLocation,
+  pushHistory,
+  popHistory,
+  exitPlaylistDetailHistory,
+  canNavigateBack,
+  getPreviousBackLabel,
+  hasActiveBackOverlay,
+  dismissTopBackOverlay,
+  subscribeBackOverlays,
+  syncNativeBackCapability,
+} from './utils/navigationHistory';
 
 const OPEN_TABS_STORAGE_KEY = 'lyricvault_open_song_ids_v1';
 const ACTIVE_TAB_STORAGE_KEY = 'lyricvault_active_song_id_v1';
@@ -25,6 +37,9 @@ export function App() {
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
   const [songForPlaylist, setSongForPlaylist] = useState<Song | null>(null);
   const [activePlaylist, setActivePlaylist] = useState<Playlist | null>(null);
+  const [navHistory, setNavHistory] = useState<NavLocation[]>([]);
+  const [overlayTick, setOverlayTick] = useState(0);
+  const handleBackRef = useRef<() => boolean>(() => false);
 
   // Sync theme meta & initialize offline IndexedDB defaults and restore open binder tabs
   useEffect(() => {
@@ -92,6 +107,94 @@ export function App() {
     } catch {}
   }, [openSongs, activeSong, isHydrated]);
 
+  const currentLocation: NavLocation = {
+    tab: currentTab,
+    playlistId: currentTab === 'playlists' ? activePlaylist?.id ?? null : null,
+  };
+  const previousBackLabel = getPreviousBackLabel(navHistory, currentLocation);
+
+  const navigateToTab = (nextTab: NavTab) => {
+    const nextLoc: NavLocation = {
+      tab: nextTab,
+      playlistId: nextTab === 'playlists' ? activePlaylist?.id ?? null : null,
+    };
+    setNavHistory((prev) => pushHistory(prev, currentLocation, nextLoc));
+    setCurrentTab(nextTab);
+  };
+
+  const handleActivePlaylistChange = (next: Playlist | null) => {
+    if (next === null) {
+      if (activePlaylist !== null) {
+        setNavHistory((prev) => exitPlaylistDetailHistory(prev).nextStack);
+      }
+      setActivePlaylist(null);
+      return;
+    }
+    if (activePlaylist?.id === next.id) {
+      setActivePlaylist(next);
+      return;
+    }
+    setNavHistory((prev) =>
+      pushHistory(prev, currentLocation, { tab: 'playlists', playlistId: next.id })
+    );
+    setActivePlaylist(next);
+  };
+
+  const handleNavigateBack = (): boolean => {
+    if (dismissTopBackOverlay()) return true;
+    if (songForPlaylist !== null) {
+      setSongForPlaylist(null);
+      return true;
+    }
+    if (isEditorOpen) {
+      setIsEditorOpen(false);
+      return true;
+    }
+
+    const { target, nextStack } = popHistory(navHistory, currentLocation);
+    if (!target) {
+      return false;
+    }
+
+    setNavHistory(nextStack);
+    if (target.tab === 'playlists' && target.playlistId) {
+      if (activePlaylist?.id === target.playlistId) {
+        setCurrentTab('playlists');
+      } else {
+        db.playlists.get(target.playlistId).then((pl) => {
+          setActivePlaylist(pl ?? null);
+          setCurrentTab('playlists');
+        });
+      }
+    } else if (target.tab === 'playlists') {
+      setActivePlaylist(null);
+      setCurrentTab('playlists');
+    } else {
+      setCurrentTab(target.tab);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return true;
+  };
+
+  handleBackRef.current = handleNavigateBack;
+
+  useEffect(() => {
+    window.__lyricVaultHandleBack = () => handleBackRef.current();
+    const unsubscribeOverlays = subscribeBackOverlays(() => {
+      setOverlayTick((tick) => tick + 1);
+    });
+    return () => {
+      delete window.__lyricVaultHandleBack;
+      unsubscribeOverlays();
+    };
+  }, []);
+
+  useEffect(() => {
+    const hasOverlay = Boolean(songForPlaylist) || isEditorOpen || hasActiveBackOverlay();
+    syncNativeBackCapability(canNavigateBack(navHistory, currentLocation, hasOverlay));
+  }, [navHistory, currentTab, activePlaylist?.id, songForPlaylist, isEditorOpen, overlayTick]);
+
   const openOrFocusSong = (song: Song) => {
     setOpenSongs((prev) => {
       const exists = prev.some((s) => s.id === song.id);
@@ -102,7 +205,7 @@ export function App() {
       return [...prev.slice(-14), song];
     });
     setActiveSong(song);
-    setCurrentTab('player');
+    navigateToTab('player');
   };
 
   const handleSelectSong = (song: Song) => {
@@ -125,7 +228,7 @@ export function App() {
     const capped = songsToOpen.slice(0, 20);
     setOpenSongs(capped);
     setActiveSong(capped[0]);
-    setCurrentTab('player');
+    navigateToTab('player');
   };
 
   const handleUpdateSongInMemory = (updated: Song) => {
@@ -182,16 +285,22 @@ export function App() {
         <AppHeader
           title={getHeaderTitle()}
           isOnline={isOnline}
-          onOpenSettings={() =>
-            setCurrentTab(currentTab === 'settings' ? 'library' : 'settings')
-          }
+          onOpenSettings={() => {
+            if (currentTab === 'settings') {
+              handleNavigateBack();
+            } else {
+              navigateToTab('settings');
+            }
+          }}
           isSettingsActive={currentTab === 'settings'}
           onBack={
             currentTab === 'settings'
-              ? () => setCurrentTab('library')
+              ? () => {
+                  handleNavigateBack();
+                }
               : currentTab === 'playlists' && activePlaylist
                 ? () => {
-                    setActivePlaylist(null);
+                    handleActivePlaylistChange(null);
                     window.scrollTo({ top: 0, behavior: 'auto' });
                   }
                 : undefined
@@ -199,7 +308,7 @@ export function App() {
           backLabel={
             currentTab === 'playlists' && activePlaylist
               ? 'Back to Playlists'
-              : 'Back to Index'
+              : `Back to ${previousBackLabel}`
           }
         />
       )}
@@ -240,7 +349,7 @@ export function App() {
             {currentTab === 'playlists' && (
               <PlaylistsView
                 activePlaylist={activePlaylist}
-                onActivePlaylistChange={setActivePlaylist}
+                onActivePlaylistChange={handleActivePlaylistChange}
                 onSelectSong={handleSelectSong}
                 onOpenSetlistAsTabs={handleOpenSetlistAsTabs}
               />
@@ -255,7 +364,11 @@ export function App() {
                   setActiveSong(song);
                 }}
                 onCloseOpenSong={handleCloseOpenSong}
-                onBack={() => setCurrentTab('library')}
+                onBack={() => {
+                  handleNavigateBack();
+                }}
+                backLabel={previousBackLabel}
+                onOpenIndex={() => navigateToTab('library')}
                 onEditSong={handleEditSong}
                 onUpdateSong={handleUpdateSongInMemory}
                 highlightSnippet={highlightedSnippet}
@@ -284,11 +397,11 @@ export function App() {
           currentTab={currentTab}
           onSelectTab={(tab) => {
             if (tab === 'playlists' && currentTab === 'playlists' && activePlaylist) {
-              setActivePlaylist(null);
+              handleActivePlaylistChange(null);
               window.scrollTo({ top: 0, behavior: 'auto' });
               return;
             }
-            setCurrentTab(tab);
+            navigateToTab(tab);
           }}
           isOnline={isOnline}
           hasActiveSong={Boolean(activeSong)}

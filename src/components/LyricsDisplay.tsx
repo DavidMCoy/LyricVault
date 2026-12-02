@@ -21,6 +21,7 @@ import { parseLRC } from '../utils/lrcParser';
 import { wakeLock } from '../utils/wakeLock';
 import { toggleFavorite, updateSongScrollSpeed, updateSongNotes } from '../services/db';
 import { SECTION_MARKER_REGEX } from '../utils/quoteSearch';
+import { useBackOverlay } from '../utils/navigationHistory';
 
 export interface HighlightSnippet {
   songId: string;
@@ -34,6 +35,8 @@ interface LyricsDisplayProps {
   onSelectOpenSong?: (song: Song) => void;
   onCloseOpenSong?: (songId: string, e: React.MouseEvent) => void;
   onBack: () => void;
+  backLabel?: string;
+  onOpenIndex?: () => void;
   onEditSong?: (song: Song) => void;
   onUpdateSong?: (song: Song) => void;
   highlightSnippet?: HighlightSnippet | null;
@@ -79,6 +82,8 @@ export const LyricsDisplay: React.FC<LyricsDisplayProps> = ({
   onSelectOpenSong,
   onCloseOpenSong,
   onBack,
+  backLabel = 'Index',
+  onOpenIndex,
   onEditSong,
   onUpdateSong,
   highlightSnippet,
@@ -123,6 +128,7 @@ export const LyricsDisplay: React.FC<LyricsDisplayProps> = ({
   const [isAutoScrolling, setIsAutoScrolling] = useState<boolean>(false);
   const [isEditingNote, setIsEditingNote] = useState<boolean>(false);
   const [noteDraft, setNoteDraft] = useState<string>(song.notes || '');
+  useBackOverlay(isEditingNote, () => setIsEditingNote(false));
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const highlightedLineRef = useRef<HTMLDivElement | null>(null);
@@ -267,10 +273,10 @@ export const LyricsDisplay: React.FC<LyricsDisplayProps> = ({
           <button
             onClick={onBack}
             className="flex items-center gap-1.5 px-4 py-2.5 rounded-t-2xl bg-surface hover:bg-elevated text-ink text-sm font-bold border-t border-x border-paper-border shrink-0 active:scale-95 transition-transform"
-            title="Back to Notebook Index"
+            title={`Back to ${backLabel}`}
           >
             <ArrowLeft className="w-5 h-5 text-accent" />
-            <span>Index</span>
+            <span>{backLabel}</span>
           </button>
 
           {openSongs.map((tabSong, idx) => {
@@ -301,7 +307,7 @@ export const LyricsDisplay: React.FC<LyricsDisplayProps> = ({
           })}
 
           <button
-            onClick={onBack}
+            onClick={onOpenIndex || onBack}
             className="p-2.5 rounded-xl text-ink-muted hover:text-accent hover:bg-surface shrink-0 ml-0.5 active:scale-95"
             title="Open another song from Index"
           >

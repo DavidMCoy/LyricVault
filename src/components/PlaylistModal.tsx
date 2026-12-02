@@ -21,6 +21,7 @@ import {
   computeArtistSortName,
   computeTrackSortName,
 } from '../utils/artistNormalizer';
+import { useBackOverlay } from '../utils/navigationHistory';
 import confetti from 'canvas-confetti';
 
 interface PlaylistsViewProps {
@@ -42,6 +43,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
   const [isLoadingSongs, setIsLoadingSongs] = useState(false);
   const [songFilter, setSongFilter] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  useBackOverlay(isCreating, () => setIsCreating(false));
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [isSyncingStarter, setIsSyncingStarter] = useState(false);

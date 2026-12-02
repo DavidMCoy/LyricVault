@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BookOpen, Bookmark, BookmarkCheck, Star, MoreVertical, Download, FileText, Edit3, Trash2, ListPlus } from 'lucide-react';
 import { Song, SearchResultItem } from '../types/lyrics';
 import { downloadSongLyrics } from '../utils/exportImport';
+import { useBackOverlay } from '../utils/navigationHistory';
 
 interface SongCardProps {
   song: Song | SearchResultItem;
@@ -29,6 +30,7 @@ export const SongCard: React.FC<SongCardProps> = ({
   showSaveButton = true,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
+  useBackOverlay(showMenu, () => setShowMenu(false));
 
   return (
     <div className="relative group bg-elevated hover:bg-surface border border-paper-border hover:border-accent-border border-l-4 border-l-accent rounded-r-2xl rounded-l-md p-3.5 transition-all duration-200 shadow-sm active:bg-inset">
