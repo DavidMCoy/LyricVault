@@ -3,7 +3,175 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light dark;
+
+  /* Raw Light Theme ("Warm Cream Paper") tokens */
+  --paper-bg-light: #F5EFE6;
+  --paper-surface-light: #FBF8F1;
+  --paper-elevated-light: #FFFDF9;
+  --paper-inset-light: #EDE5D8;
+  --paper-border-light: #DCD1C0;
+  --paper-rule-light: rgba(148, 128, 102, 0.16);
+  --paper-margin-light: rgba(181, 95, 76, 0.34);
+  --ink-light: #2B2520;
+  --ink-muted-light: #63584D;
+  --ink-subtle-light: #8C7E70;
+  --accent-light: #9A5B2F;
+  --accent-hover-light: #7E4722;
+  --accent-soft-light: #EFE0CE;
+  --accent-border-light: #D4B494;
+  --accent-ink-light: #FFFDF9;
+  --sage-light: #4E6E58;
+  --sage-soft-light: #E3ECE5;
+  --sage-border-light: #B7CEBE;
+  --rust-light: #A3473C;
+  --rust-soft-light: #F6E3E0;
+  --rust-border-light: #DFB5B0;
+  --highlight-bg-light: #F2DFA6;
+
+  /* Raw Dark Theme ("Evening Leather & Charcoal") tokens */
+  --paper-bg-dark: #171412;
+  --paper-surface-dark: #211D1A;
+  --paper-elevated-dark: #2B2622;
+  --paper-inset-dark: #1B1715;
+  --paper-border-dark: #3A332D;
+  --paper-rule-dark: rgba(214, 198, 178, 0.08);
+  --paper-margin-dark: rgba(198, 114, 92, 0.30);
+  --ink-dark: #EAE2D6;
+  --ink-muted-dark: #B2A596;
+  --ink-subtle-dark: #84786B;
+  --accent-dark: #C98B56;
+  --accent-hover-dark: #D89E6B;
+  --accent-soft-dark: #34281E;
+  --accent-border-dark: #5A4330;
+  --accent-ink-dark: #1B1612;
+  --sage-dark: #7DA086;
+  --sage-soft-dark: #212D24;
+  --sage-border-dark: #39503F;
+  --rust-dark: #C8756A;
+  --rust-soft-dark: #34201E;
+  --rust-border-dark: #5C3531;
+  --highlight-bg-dark: #4A3A20;
+
+  /* Default semantic tokens (Light fallback) */
+  --paper-bg: var(--paper-bg-light);
+  --paper-surface: var(--paper-surface-light);
+  --paper-elevated: var(--paper-elevated-light);
+  --paper-inset: var(--paper-inset-light);
+  --paper-border: var(--paper-border-light);
+  --paper-rule: var(--paper-rule-light);
+  --paper-margin: var(--paper-margin-light);
+  --ink: var(--ink-light);
+  --ink-muted: var(--ink-muted-light);
+  --ink-subtle: var(--ink-subtle-light);
+  --accent: var(--accent-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-soft: var(--accent-soft-light);
+  --accent-border: var(--accent-border-light);
+  --accent-ink: var(--accent-ink-light);
+  --sage: var(--sage-light);
+  --sage-soft: var(--sage-soft-light);
+  --sage-border: var(--sage-border-light);
+  --rust: var(--rust-light);
+  --rust-soft: var(--rust-soft-light);
+  --rust-border: var(--rust-border-light);
+  --highlight-bg: var(--highlight-bg-light);
+}
+
+/* Fallback for browsers without light-dark() when following system dark preference */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --paper-bg: var(--paper-bg-dark);
+    --paper-surface: var(--paper-surface-dark);
+    --paper-elevated: var(--paper-elevated-dark);
+    --paper-inset: var(--paper-inset-dark);
+    --paper-border: var(--paper-border-dark);
+    --paper-rule: var(--paper-rule-dark);
+    --paper-margin: var(--paper-margin-dark);
+    --ink: var(--ink-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --ink-subtle: var(--ink-subtle-dark);
+    --accent: var(--accent-dark);
+    --accent-hover: var(--accent-hover-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --accent-border: var(--accent-border-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --sage: var(--sage-dark);
+    --sage-soft: var(--sage-soft-dark);
+    --sage-border: var(--sage-border-dark);
+    --rust: var(--rust-dark);
+    --rust-soft: var(--rust-soft-dark);
+    --rust-border: var(--rust-border-dark);
+    --highlight-bg: var(--highlight-bg-dark);
+  }
+}
+
+/* Fallback for explicit dark override */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
+  --paper-bg: var(--paper-bg-dark);
+  --paper-surface: var(--paper-surface-dark);
+  --paper-elevated: var(--paper-elevated-dark);
+  --paper-inset: var(--paper-inset-dark);
+  --paper-border: var(--paper-border-dark);
+  --paper-rule: var(--paper-rule-dark);
+  --paper-margin: var(--paper-margin-dark);
+  --ink: var(--ink-dark);
+  --ink-muted: var(--ink-muted-dark);
+  --ink-subtle: var(--ink-subtle-dark);
+  --accent: var(--accent-dark);
+  --accent-hover: var(--accent-hover-dark);
+  --accent-soft: var(--accent-soft-dark);
+  --accent-border: var(--accent-border-dark);
+  --accent-ink: var(--accent-ink-dark);
+  --sage: var(--sage-dark);
+  --sage-soft: var(--sage-soft-dark);
+  --sage-border: var(--sage-border-dark);
+  --rust: var(--rust-dark);
+  --rust-soft: var(--rust-soft-dark);
+  --rust-border: var(--rust-border-dark);
+  --highlight-bg: var(--highlight-bg-dark);
+}
+
+/* Explicit light override */
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Modern light-dark() upgrade where supported */
+@supports (color: light-dark(white, black)) {
+  :root {
+    --paper-bg: light-dark(var(--paper-bg-light), var(--paper-bg-dark));
+    --paper-surface: light-dark(var(--paper-surface-light), var(--paper-surface-dark));
+    --paper-elevated: light-dark(var(--paper-elevated-light), var(--paper-elevated-dark));
+    --paper-inset: light-dark(var(--paper-inset-light), var(--paper-inset-dark));
+    --paper-border: light-dark(var(--paper-border-light), var(--paper-border-dark));
+    --paper-rule: light-dark(var(--paper-rule-light), var(--paper-rule-dark));
+    --paper-margin: light-dark(var(--paper-margin-light), var(--paper-margin-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --ink-subtle: light-dark(var(--ink-subtle-light), var(--ink-subtle-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --accent-border: light-dark(var(--accent-border-light), var(--accent-border-dark));
+    --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+    --sage: light-dark(var(--sage-light), var(--sage-dark));
+    --sage-soft: light-dark(var(--sage-soft-light), var(--sage-soft-dark));
+    --sage-border: light-dark(var(--sage-border-light), var(--sage-border-dark));
+    --rust: light-dark(var(--rust-light), var(--rust-dark));
+    --rust-soft: light-dark(var(--rust-soft-light), var(--rust-soft-dark));
+    --rust-border: light-dark(var(--rust-border-light), var(--rust-border-dark));
+    --highlight-bg: light-dark(var(--highlight-bg-light), var(--highlight-bg-dark));
+  }
+}
+
+html {
+  accent-color: var(--accent);
+}
+
+:root {
+  scrollbar-color: var(--ink-subtle) transparent;
 }
 
 body {
@@ -11,9 +179,25 @@ body {
   padding: 0;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  background-color: #0a0a0a;
-  color: #f5f5f5;
+  background-color: var(--paper-bg);
+  color: var(--ink);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+::selection {
+  background-color: var(--highlight-bg);
+  color: var(--ink);
+}
+
+/* Ruled notebook paper pattern */
+.notebook-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--paper-rule) 31px,
+    var(--paper-rule) 32px
+  );
 }
 
 /* Safe Area Padding for Android Status Bar (Top) and System Navigation Bar (Bottom) */
@@ -33,21 +217,23 @@ body {
   padding-top: calc(max(env(safe-area-inset-top, 0px), 34px) + 10px);
 }
 
-/* Custom Smooth Scrollbar for Mobile */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
+/* Legacy scrollbar fallback only where scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: #333333;
-  border-radius: 4px;
-}
+  ::-webkit-scrollbar-thumb {
+    background: var(--ink-subtle);
+    border-radius: 4px;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #555555;
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-muted);
+  }
 }

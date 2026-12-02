@@ -111,80 +111,80 @@ export const LrcEditor: React.FC<LrcEditorProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onCancel}
-            className="p-1.5 rounded-xl text-neutral-400 hover:text-neutral-100 bg-neutral-900 border border-neutral-800"
+            className="p-1.5 rounded-xl text-ink-muted hover:text-ink bg-surface border border-paper-border"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h2 className="text-sm font-bold text-neutral-100">
+          <h2 className="font-serif text-sm font-bold text-ink">
             {initialSong ? 'Edit Lyric Sheet' : 'New Lyric Sheet'}
           </h2>
         </div>
 
         <button
           onClick={handleSave}
-          className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-950/50 active:scale-95 transition-all"
+          className="px-3.5 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
         >
           <Save className="w-3.5 h-3.5" /> Save to Notebook
         </button>
       </div>
 
       {/* Primary Metadata Inputs */}
-      <div className="bg-neutral-900/90 border border-neutral-800 p-3.5 rounded-2xl space-y-3">
+      <div className="bg-surface border border-paper-border p-3.5 rounded-2xl space-y-3 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label className="text-[10px] text-neutral-400 font-semibold uppercase">Song Title *</label>
+            <label className="text-[10px] text-ink-muted font-semibold uppercase">Song Title *</label>
             <input
               type="text"
               value={trackName}
               onChange={(e) => handleTrackChange(e.target.value)}
               placeholder="e.g. Come Together"
-              className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-2.5 py-1.5 text-xs text-neutral-100 focus:outline-none focus:border-amber-500 mt-1"
+              className="w-full bg-elevated border border-paper-border rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent mt-1"
             />
           </div>
           <div>
-            <label className="text-[10px] text-neutral-400 font-semibold uppercase">Artist Name *</label>
+            <label className="text-[10px] text-ink-muted font-semibold uppercase">Artist Name *</label>
             <input
               type="text"
               value={artistName}
               onChange={(e) => handleArtistChange(e.target.value)}
               placeholder="e.g. The Beatles or AC/DC"
-              className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-2.5 py-1.5 text-xs text-neutral-100 focus:outline-none focus:border-amber-500 mt-1"
+              className="w-full bg-elevated border border-paper-border rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent mt-1"
             />
           </div>
           <div>
-            <label className="text-[10px] text-neutral-400 font-semibold uppercase">Album (Optional)</label>
+            <label className="text-[10px] text-ink-muted font-semibold uppercase">Album (Optional)</label>
             <input
               type="text"
               value={albumName}
               onChange={(e) => setAlbumName(e.target.value)}
               placeholder="e.g. Abbey Road"
-              className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-2.5 py-1.5 text-xs text-neutral-100 focus:outline-none focus:border-amber-500 mt-1"
+              className="w-full bg-elevated border border-paper-border rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent mt-1"
             />
           </div>
         </div>
 
         {/* Dedicated Sort Metadata Tags Section */}
-        <div className="pt-2.5 border-t border-neutral-800/80 space-y-2">
+        <div className="pt-2.5 border-t border-paper-border space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-accent flex items-center gap-1.5">
               <Tag className="w-3 h-3" />
               Dedicated Sort Metadata Tags (Alphabetical Filing)
             </span>
             <button
               type="button"
               onClick={handleAutoNormalize}
-              className="text-[10px] text-neutral-300 hover:text-amber-400 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-neutral-800 hover:bg-neutral-750 transition-colors"
+              className="text-[10px] text-ink hover:text-accent flex items-center gap-1 px-2 py-0.5 rounded-lg bg-inset border border-paper-border transition-colors"
               title="Auto-generate sort tags and canonical band name"
             >
-              <Wand2 className="w-3 h-3 text-amber-400" />
+              <Wand2 className="w-3 h-3 text-accent" />
               Auto-Format Tags
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="text-[10px] text-neutral-400 font-medium">
-                Artist Sort Tag <span className="text-neutral-500">(e.g. "Beatles, The" files under B)</span>
+              <label className="text-[10px] text-ink-muted font-medium">
+                Artist Sort Tag <span className="text-ink-subtle">(e.g. "Beatles, The" files under B)</span>
               </label>
               <input
                 type="text"
@@ -194,13 +194,13 @@ export const LrcEditor: React.FC<LrcEditorProps> = ({
                   setArtistSortName(e.target.value);
                 }}
                 placeholder="e.g. Beatles, The"
-                className="w-full bg-neutral-950/80 border border-neutral-800 rounded-xl px-2.5 py-1.5 text-xs text-amber-300 focus:outline-none focus:border-amber-500 mt-1"
+                className="w-full bg-elevated border border-paper-border rounded-xl px-2.5 py-1.5 text-xs text-accent font-medium focus:outline-none focus:border-accent mt-1"
               />
             </div>
 
             <div>
-              <label className="text-[10px] text-neutral-400 font-medium">
-                Song Title Sort Tag <span className="text-neutral-500">(ignores leading "The")</span>
+              <label className="text-[10px] text-ink-muted font-medium">
+                Song Title Sort Tag <span className="text-ink-subtle">(ignores leading "The")</span>
               </label>
               <input
                 type="text"
@@ -210,7 +210,7 @@ export const LrcEditor: React.FC<LrcEditorProps> = ({
                   setTrackSortName(e.target.value);
                 }}
                 placeholder="e.g. Sound of Silence, The"
-                className="w-full bg-neutral-950/80 border border-neutral-800 rounded-xl px-2.5 py-1.5 text-xs text-amber-300 focus:outline-none focus:border-amber-500 mt-1"
+                className="w-full bg-elevated border border-paper-border rounded-xl px-2.5 py-1.5 text-xs text-accent font-medium focus:outline-none focus:border-accent mt-1"
               />
             </div>
           </div>
@@ -218,19 +218,19 @@ export const LrcEditor: React.FC<LrcEditorProps> = ({
           {/* Performance Notes & Default Scroll Speed */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
             <div className="sm:col-span-2">
-              <label className="text-[10px] text-neutral-400 font-medium">
-                Performance Notes <span className="text-neutral-500">(Capo, Key, Tempo, Cues)</span>
+              <label className="text-[10px] text-ink-muted font-medium">
+                Performance Notes <span className="text-ink-subtle">(Capo, Key, Tempo, Cues)</span>
               </label>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Capo 2 • Key of G • Slow intro"
-                className="w-full bg-neutral-950/80 border border-neutral-800 rounded-xl px-2.5 py-1.5 text-xs text-neutral-100 focus:outline-none focus:border-amber-500 mt-1"
+                className="w-full bg-elevated border border-paper-border rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent mt-1"
               />
             </div>
             <div>
-              <label className="text-[10px] text-neutral-400 font-medium">
+              <label className="text-[10px] text-ink-muted font-medium">
                 Saved Auto-Scroll Speed
               </label>
               <div className="flex items-center gap-1 mt-1">
@@ -246,8 +246,8 @@ export const LrcEditor: React.FC<LrcEditorProps> = ({
                     onClick={() => setScrollSpeed(spd.value)}
                     className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                       scrollSpeed === spd.value
-                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                        : 'bg-neutral-950 border-neutral-800 text-neutral-400 hover:text-neutral-200'
+                        ? 'bg-accent-soft border-accent-border text-accent'
+                        : 'bg-elevated border-paper-border text-ink-muted hover:text-ink'
                     }`}
                   >
                     {spd.label}
@@ -261,7 +261,7 @@ export const LrcEditor: React.FC<LrcEditorProps> = ({
 
       {/* Plain Lyrics Editor */}
       <div className="space-y-2">
-        <label className="text-xs font-semibold text-neutral-300 block">
+        <label className="text-xs font-semibold text-ink block">
           Song Lyrics
         </label>
         <textarea
@@ -269,7 +269,7 @@ export const LrcEditor: React.FC<LrcEditorProps> = ({
           onChange={(e) => setPlainLyricsText(e.target.value)}
           rows={18}
           placeholder="Type or paste the song lyrics here..."
-          className="w-full bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-sm text-neutral-100 focus:outline-none focus:border-amber-500 leading-relaxed shadow-inner"
+          className="w-full bg-elevated border border-paper-border rounded-2xl p-4 font-serif text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-accent leading-relaxed shadow-inner notebook-ruled"
         />
       </div>
     </div>

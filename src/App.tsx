@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { NavTab, BottomNavigation, AppHeader } from './components/Navigation';
 import { SearchLyrics } from './components/SearchLyrics';
 import { LibraryView } from './components/LibraryView';
-import { LyricsDisplay } from './components/LyricsDisplay';
+import { LyricsDisplay, HighlightSnippet } from './components/LyricsDisplay';
+import { QuotesView } from './components/QuotesView';
 import { PlaylistsView, AddToPlaylistModal } from './components/PlaylistModal';
 import { LrcEditor } from './components/LrcEditor';
 import { SettingsView } from './components/SettingsView';
 import { Song } from './types/lyrics';
 import { initDatabaseDefaults, getLocalSongs } from './services/db';
+import { syncThemeMeta, subscribeToThemeChanges } from './utils/theme';
 
 const OPEN_TABS_STORAGE_KEY = 'lyricvault_open_song_ids_v1';
 const ACTIVE_TAB_STORAGE_KEY = 'lyricvault_active_song_id_v1';
@@ -17,13 +19,17 @@ export function App() {
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [openSongs, setOpenSongs] = useState<Song[]>([]);
   const [activeSong, setActiveSong] = useState<Song | null>(null);
+  const [highlightedSnippet, setHighlightedSnippet] = useState<HighlightSnippet | null>(null);
   const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [editingSong, setEditingSong] = useState<Song | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
   const [songForPlaylist, setSongForPlaylist] = useState<Song | null>(null);
 
-  // Initialize offline IndexedDB defaults and restore open binder tabs from localStorage
+  // Sync theme meta & initialize offline IndexedDB defaults and restore open binder tabs
   useEffect(() => {
+    syncThemeMeta();
+    const unsubscribeTheme = subscribeToThemeChanges(() => {});
+
     initDatabaseDefaults().then(async () => {
       const songs = await getLocalSongs();
       if (songs.length > 0) {
@@ -39,7 +45,7 @@ export function App() {
                 .filter((s): s is Song => Boolean(s));
             }
           }
-        } catch (e) {}
+        } catch {}
 
         if (restoredOpen.length === 0) {
           restoredOpen = [songs[0]];
@@ -63,6 +69,7 @@ export function App() {
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      unsubscribeTheme();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
@@ -81,10 +88,10 @@ export function App() {
       } else {
         localStorage.removeItem(ACTIVE_TAB_STORAGE_KEY);
       }
-    } catch (e) {}
+    } catch {}
   }, [openSongs, activeSong, isHydrated]);
 
-  const handleSelectSong = (song: Song) => {
+  const openOrFocusSong = (song: Song) => {
     setOpenSongs((prev) => {
       const exists = prev.some((s) => s.id === song.id);
       if (exists) {
@@ -97,8 +104,23 @@ export function App() {
     setCurrentTab('player');
   };
 
+  const handleSelectSong = (song: Song) => {
+    setHighlightedSnippet(null);
+    openOrFocusSong(song);
+  };
+
+  const handleOpenSongAtLine = (song: Song, lineIndex: number, terms: string[]) => {
+    setHighlightedSnippet({
+      songId: song.id,
+      lineIndex,
+      terms,
+    });
+    openOrFocusSong(song);
+  };
+
   const handleOpenSetlistAsTabs = (songsToOpen: Song[]) => {
     if (!songsToOpen || songsToOpen.length === 0) return;
+    setHighlightedSnippet(null);
     const capped = songsToOpen.slice(0, 20);
     setOpenSongs(capped);
     setActiveSong(capped[0]);
@@ -112,6 +134,9 @@ export function App() {
 
   const handleCloseOpenSong = (songId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (highlightedSnippet?.songId === songId) {
+      setHighlightedSnippet(null);
+    }
     setOpenSongs((prev) => {
       const remaining = prev.filter((s) => s.id !== songId);
       if (activeSong?.id === songId) {
@@ -140,21 +165,31 @@ export function App() {
     if (isEditorOpen) return 'Lyric Sheet Editor';
     switch (currentTab) {
       case 'search': return 'Look Up Lyrics';
-      case 'library': return 'LyricVault Notebook';
+      case 'library': return 'LyricVault Journal';
+      case 'quotes': return 'Quotes & Sparks';
       case 'playlists': return 'Setlists';
       case 'player': return 'Lyric Notebook';
-      case 'settings': return 'App Settings';
+      case 'settings': return 'Journal Settings';
       default: return 'LyricVault';
     }
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-amber-500 selection:text-black">
+    <div className="min-h-screen bg-paper text-ink flex flex-col">
       {/* App Header (Hidden when viewing lyric sheet for maximum space) */}
       {currentTab !== 'player' && !isEditorOpen && (
         <AppHeader
           title={getHeaderTitle()}
           isOnline={isOnline}
+          onOpenSettings={() =>
+            setCurrentTab(currentTab === 'settings' ? 'library' : 'settings')
+          }
+          isSettingsActive={currentTab === 'settings'}
+          onBack={
+            currentTab === 'settings' || currentTab === 'playlists'
+              ? () => setCurrentTab('library')
+              : undefined
+          }
         />
       )}
 
@@ -188,6 +223,10 @@ export function App() {
               />
             )}
 
+            {currentTab === 'quotes' && (
+              <QuotesView onOpenSongAtLine={handleOpenSongAtLine} />
+            )}
+
             {currentTab === 'playlists' && (
               <PlaylistsView
                 onSelectSong={handleSelectSong}
@@ -199,11 +238,16 @@ export function App() {
               <LyricsDisplay
                 song={activeSong}
                 openSongs={openSongs}
-                onSelectOpenSong={(song) => setActiveSong(song)}
+                onSelectOpenSong={(song) => {
+                  setHighlightedSnippet(null);
+                  setActiveSong(song);
+                }}
                 onCloseOpenSong={handleCloseOpenSong}
                 onBack={() => setCurrentTab('library')}
                 onEditSong={handleEditSong}
                 onUpdateSong={handleUpdateSongInMemory}
+                highlightSnippet={highlightedSnippet}
+                onClearHighlight={() => setHighlightedSnippet(null)}
               />
             )}
 

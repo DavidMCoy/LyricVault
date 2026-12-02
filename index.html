@@ -1,17 +1,29 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#121212" />
-    <meta name="description" content="Offline-first Android Lyrics Manager and Synchronized Player using LRCLIB" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F5EFE6" />
+    <script>
+      try {
+        var saved = localStorage.getItem('color-scheme');
+        var content = (saved === 'light' || saved === 'dark') ? saved : 'light dark';
+        var csMeta = document.querySelector('meta[name="color-scheme"]');
+        if (csMeta) csMeta.content = content;
+        var isDark = content === 'dark' || (content === 'light dark' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var tcMeta = document.querySelector('meta[name="theme-color"]');
+        if (tcMeta) tcMeta.content = isDark ? '#171412' : '#F5EFE6';
+      } catch (e) {}
+    </script>
+    <meta name="description" content="Offline-first song lyric journal and quotes notebook using LRCLIB" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="LyricVault" />
-    <title>LyricVault - Offline Android Lyrics</title>
+    <title>LyricVault - Offline Lyric Journal</title>
   </head>
-  <body class="bg-neutral-950 text-neutral-100 selection:bg-emerald-500 selection:text-black font-sans antialiased overflow-x-hidden min-h-screen">
+  <body class="font-sans antialiased overflow-x-hidden min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

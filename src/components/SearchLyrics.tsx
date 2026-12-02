@@ -157,7 +157,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
         particleCount: 30,
         spread: 45,
         origin: { y: 0.85 },
-        colors: ['#10b981', '#34d399', '#6ee7b7']
+        colors: ['#9A5B2F', '#C98B56', '#4E6E58', '#D4B494']
       });
     } catch (e) {}
   };
@@ -173,7 +173,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
         particleCount: 70,
         spread: 70,
         origin: { y: 0.7 },
-        colors: ['#10b981', '#38bdf8', '#fbbf24']
+        colors: ['#9A5B2F', '#C98B56', '#4E6E58', '#D4B494']
       });
     } catch (e) {}
   };
@@ -197,9 +197,9 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search song, artist, or lyrics..."
-              className="w-full bg-neutral-900 border border-neutral-700/80 focus:border-emerald-500 rounded-2xl py-3.5 pl-11 pr-24 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-lg"
+              className="w-full bg-elevated border border-paper-border focus:border-accent rounded-2xl py-3.5 pl-11 pr-24 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/20 shadow-sm"
             />
-            <Search className="w-5 h-5 text-neutral-400 absolute left-3.5 pointer-events-none" />
+            <Search className="w-5 h-5 text-ink-subtle absolute left-3.5 pointer-events-none" />
 
             {(query || artistFilter || trackFilter) && (
               <button
@@ -211,7 +211,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
                   setResults([]);
                   setLastExpandedAdded(null);
                 }}
-                className="absolute right-20 p-1.5 text-neutral-400 hover:text-neutral-200"
+                className="absolute right-20 p-1.5 text-ink-subtle hover:text-ink"
                 title="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -221,7 +221,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
             <button
               type="submit"
               disabled={isLoading || (!query.trim() && !artistFilter.trim() && !trackFilter.trim())}
-              className="absolute right-2 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-bold text-xs flex items-center gap-1 transition-all active:scale-95 shadow-md shadow-emerald-950"
+              className="absolute right-2 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-ink font-bold text-xs flex items-center gap-1 transition-all active:scale-95 shadow-sm"
             >
               {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Search'}
             </button>
@@ -232,7 +232,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
             <button
               type="button"
               onClick={() => setShowStructuredFields(!showStructuredFields)}
-              className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1.5"
+              className="text-xs font-semibold text-accent hover:text-accent-hover flex items-center gap-1.5"
             >
               <User className="w-3.5 h-3.5" />
               {showStructuredFields
@@ -242,25 +242,25 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
           </div>
 
           {showStructuredFields && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-neutral-900/80 border border-neutral-800 rounded-2xl p-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-surface border border-paper-border rounded-2xl p-3 shadow-sm">
               <div className="relative">
-                <User className="w-4 h-4 text-amber-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <User className="w-4 h-4 text-accent absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={artistFilter}
                   onChange={(e) => setArtistFilter(e.target.value)}
                   placeholder="Artist name (e.g. Eagles, Beatles)..."
-                  className="w-full bg-neutral-950 border border-neutral-800 focus:border-amber-500 rounded-xl py-2.5 pl-9 pr-3 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none"
+                  className="w-full bg-elevated border border-paper-border focus:border-accent rounded-xl py-2.5 pl-9 pr-3 text-xs text-ink placeholder-ink-subtle focus:outline-none"
                 />
               </div>
               <div className="relative">
-                <Music2 className="w-4 h-4 text-emerald-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Music2 className="w-4 h-4 text-sage absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={trackFilter}
                   onChange={(e) => setTrackFilter(e.target.value)}
                   placeholder="Song title (optional)..."
-                  className="w-full bg-neutral-950 border border-neutral-800 focus:border-emerald-500 rounded-xl py-2.5 pl-9 pr-3 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none"
+                  className="w-full bg-elevated border border-paper-border focus:border-sage rounded-xl py-2.5 pl-9 pr-3 text-xs text-ink placeholder-ink-subtle focus:outline-none"
                 />
               </div>
             </div>
@@ -273,7 +273,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
         <div className="space-y-4 pt-2">
           {searchHistory.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-neutral-400 mb-2 flex items-center gap-1.5">
+              <p className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-1.5">
                 <span>Recent Searches</span>
               </p>
               <div className="flex flex-wrap gap-2">
@@ -286,7 +286,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
                       setTrackFilter('');
                       handleSearch({ query: item });
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 text-xs text-neutral-300 transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-surface hover:bg-inset border border-paper-border text-xs text-ink transition-colors"
                   >
                     {item}
                   </button>
@@ -296,8 +296,8 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
           )}
 
           <div>
-            <p className="text-xs font-semibold text-neutral-400 mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <p className="text-xs font-semibold text-ink-muted mb-2 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-accent" />
               <span>Popular Artist Catalogs</span>
             </p>
             <div className="flex flex-wrap gap-2">
@@ -311,7 +311,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
                     setShowStructuredFields(true);
                     handleSearch({ artistName: pick });
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-emerald-950/40 border border-neutral-800 hover:border-emerald-700/50 text-xs text-neutral-300 hover:text-emerald-300 transition-all"
+                  className="px-3 py-1.5 rounded-xl bg-surface hover:bg-accent-soft border border-paper-border hover:border-accent-border text-xs text-ink hover:text-accent transition-all"
                 >
                   {pick}
                 </button>
@@ -319,12 +319,12 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-neutral-900 to-neutral-950 border border-neutral-800/80 rounded-2xl p-4 mt-6">
-            <div className="flex items-center gap-2 text-emerald-400 font-semibold text-sm mb-1">
+          <div className="bg-surface border border-paper-border rounded-2xl p-4 mt-6 shadow-sm">
+            <div className="flex items-center gap-2 text-accent font-serif font-bold text-sm mb-1">
               <Sparkles className="w-4 h-4" />
               <span>Expanded Artist Catalog Search</span>
             </div>
-            <p className="text-xs text-neutral-400 leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               Automatically removes duplicate album/remaster versions and pulls multiple batches from LRCLIB so you can browse 50–100+ unique songs per artist.
             </p>
           </div>
@@ -333,8 +333,8 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-950/40 border border-red-900/60 rounded-2xl p-3.5 text-xs text-red-300 flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+        <div className="bg-rust-soft border border-rust-border rounded-2xl p-3.5 text-xs text-rust flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-rust shrink-0 mt-0.5" />
           <div className="flex-1">{error}</div>
         </div>
       )}
@@ -343,7 +343,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
       {isLoading && (
         <div className="space-y-3 pt-2">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-20 bg-neutral-900/60 rounded-2xl animate-pulse border border-neutral-800" />
+            <div key={i} className="h-20 bg-surface rounded-2xl animate-pulse border border-paper-border" />
           ))}
         </div>
       )}
@@ -353,10 +353,10 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
         <div className="space-y-2.5 pt-1">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <p className="text-xs font-medium text-neutral-300">
-                Showing <span className="text-emerald-400 font-bold">{displayedResults.length}</span> unique songs
+              <p className="text-xs font-medium text-ink-muted">
+                Showing <span className="text-accent font-bold">{displayedResults.length}</span> unique songs
                 {duplicatesRemoved > 0 && (
-                  <span className="text-neutral-500 text-[11px] ml-1.5">
+                  <span className="text-ink-subtle text-[11px] ml-1.5">
                     ({duplicatesRemoved} duplicate remasters hidden)
                   </span>
                 )}
@@ -368,8 +368,8 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
                 onClick={() => setSortByTitle(!sortByTitle)}
                 className={`text-xs font-semibold flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors ${
                   sortByTitle
-                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                    : 'bg-neutral-900 border-neutral-800 text-neutral-400 hover:text-neutral-200'
+                    ? 'bg-accent-soft border-accent-border text-accent'
+                    : 'bg-surface border-paper-border text-ink-muted hover:text-ink'
                 }`}
               >
                 <ArrowUpDown className="w-3.5 h-3.5" />
@@ -378,7 +378,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
 
               <button
                 onClick={handleSaveAll}
-                className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-800/40"
+                className="text-xs text-sage font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-soft border border-sage-border hover:opacity-90"
               >
                 <BookmarkPlus className="w-3.5 h-3.5" />
                 Save All ({displayedResults.length})
@@ -393,12 +393,12 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
                 value={withinResultsFilter}
                 onChange={(e) => setWithinResultsFilter(e.target.value)}
                 placeholder={`Filter within these ${results.length} results by song title...`}
-                className="w-full bg-neutral-900/90 border border-neutral-800 rounded-xl py-2 pl-3 pr-8 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none focus:border-amber-500"
+                className="w-full bg-elevated border border-paper-border rounded-xl py-2 pl-3 pr-8 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent"
               />
               {withinResultsFilter && (
                 <button
                   onClick={() => setWithinResultsFilter('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -432,7 +432,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
       {results.length > 0 && !isLoading && (
         <div className="pt-2 space-y-2 text-center">
           {lastExpandedAdded !== null && (
-            <p className="text-xs text-emerald-400 font-semibold">
+            <p className="text-xs text-sage font-semibold">
               {lastExpandedAdded > 0
                 ? `+${lastExpandedAdded} additional unique songs added!`
                 : 'No additional new songs found in this batch — try clicking again for the next letter range.'}
@@ -443,16 +443,16 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
             <button
               onClick={handleExpandMore}
               disabled={isExpanding}
-              className="w-full py-3.5 px-4 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-all shadow-md"
+              className="w-full py-3.5 px-4 rounded-2xl bg-surface hover:bg-accent-soft border border-accent-border text-accent font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-all shadow-sm"
             >
               {isExpanding ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" />
                   <span>Searching LRCLIB for more songs...</span>
                 </>
               ) : (
                 <>
-                  <PlusCircle className="w-4 h-4 text-amber-400" />
+                  <PlusCircle className="w-4 h-4 text-accent" />
                   <span>
                     Find More Songs on LRCLIB (Batch {expansionBatch + 1} of 4)
                   </span>
@@ -460,7 +460,7 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
               )}
             </button>
           ) : (
-            <p className="text-xs text-neutral-500 py-2">
+            <p className="text-xs text-ink-subtle py-2">
               All A–Z catalog batches have been searched ({results.length} unique songs found).
             </p>
           )}
@@ -469,30 +469,30 @@ export const SearchLyrics: React.FC<SearchLyricsProps> = ({ onSelectSong, isOnli
 
       {/* Lyric Preview Modal */}
       {previewItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg max-h-[80vh] flex flex-col shadow-2xl">
-            <div className="p-4 border-b border-neutral-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-elevated border border-paper-border rounded-3xl w-full max-w-lg max-h-[80vh] flex flex-col shadow-2xl">
+            <div className="p-4 border-b border-paper-border flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-neutral-100 text-sm">{previewItem.trackName}</h3>
-                <p className="text-xs text-neutral-400">{previewItem.artistName}</p>
+                <h3 className="font-serif font-bold text-ink text-sm">{previewItem.trackName}</h3>
+                <p className="text-xs text-ink-muted">{previewItem.artistName}</p>
               </div>
               <button
                 onClick={() => setPreviewItem(null)}
-                className="p-1 rounded-full text-neutral-400 hover:text-neutral-200"
+                className="p-1 rounded-full text-ink-muted hover:text-ink"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 overflow-y-auto font-mono text-xs text-neutral-300 whitespace-pre-wrap leading-relaxed flex-1">
+            <div className="p-4 overflow-y-auto font-serif text-sm text-ink whitespace-pre-wrap leading-relaxed flex-1">
               {previewItem.syncedLyrics || previewItem.plainLyrics || 'No lyrics available.'}
             </div>
-            <div className="p-4 border-t border-neutral-800 flex items-center justify-end gap-2">
+            <div className="p-4 border-t border-paper-border flex items-center justify-end gap-2">
               <button
                 onClick={() => {
                   handleSaveSong(previewItem);
                   setPreviewItem(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-black font-semibold text-xs flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-xs flex items-center gap-1.5"
               >
                 <BookmarkPlus className="w-4 h-4" /> Save Locally
               </button>

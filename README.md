@@ -1,18 +1,30 @@
-# LyricVault (v1.7.0) — Standalone Offline Android Lyrics Notebook
+# LyricVault (v1.8.0) — Standalone Offline Android Lyric Journal & Quotes Notebook
 
-**LyricVault** is a standalone, offline-first Android application designed as a physical **Tabbed Lyric Notebook**. It lets you search, store locally, organize, and read song lyrics offline, powered by **LRCLIB** and open lyrics databases.
+**LyricVault** is a standalone, offline-first Android application styled as a warm **Lyric Journal & Quotes Notebook** with both Light Paper and Dark Leather themes. It lets you search, store locally, organize, discover lyric quotes/snippets offline, and read song lyrics anytime powered by **LRCLIB** and open lyrics databases.
 
 - **Project Path**: `C:\projects\active\LyricVault`
 - **GitHub Repository**: `https://github.com/DavidMCoy/LyricVault`
 
 ---
 
-## 🌟 Key Features (v1.7.0)
+## 🌟 Key Features (v1.8.0)
 
-### 1. Tabbed Lyric Notebook & Address-Book A–Z Index
-- **Physical Address-Book `A–Z` Index Tabs**: Vertical index tabs (`ALL`, `★`, `A`–`Z`, `#`) along the right edge of the Index screen let you jump directly to any letter or favorites.
+### 1. Warm Journal Aesthetic & Light / Dark Themes
+- **Warm Paper & Evening Leather Themes**: Soft, low-eye-strain parchment (`#F5EFE6` / `#FBF8F1`) in Light mode and warm leather/charcoal (`#171412` / `#211D1A`) in Dark mode, with a 3-state **System / Light Paper / Dark Journal** selector in Settings.
+- **Ruled Notebook Sheets & Terracotta Margin**: Authentic lined journal sheets with serif typography, binder holes, and warm bookbinding tab accents.
+- **Matching Journal Launcher Icon**: Custom Android adaptive icon and web/PWA SVG icons featuring an ivory ruled journal with saddle-tan spine, sage bookmark ribbon, and musical note.
+
+### 2. Offline Quotes & Lyric Inspiration Tab (`Quotes`)
+- **Keyword & Phrase Search**: Search across all saved lyrics offline and inspect 3-line context snippets with matched words highlighted.
+- **Situational & Mood Chips**: 10 offline themes (*Road Trip, Heartbreak, Resilience, Nostalgia, Freedom, Night & Rain, Love, Hope, Rebellion, Good Times*).
+- **"Inspire Me" Lyric Spark**: Pulls a random 2–4 line stanza from your library, with **Artist** and **★ Favorites Only** scope filters.
+- **Jump Straight to the Line**: Tap **Open Song** on any quote to open that song in the Notebook and scroll directly to the highlighted lines.
+
+### 3. Tabbed Lyric Notebook & Address-Book A–Z Index
+- **Prominent `By Artist | By Song` Toggle**: Always-visible segmented switch (remembered across restarts) plus auto-expanding artist groups when filtering in the Index.
+- **Physical Address-Book `A–Z` Index Tabs**: Vertical index tabs (`ALL`, `★`, `A`–`Z`, `#`) along the right edge of the Index screen.
 - **Large Persistent Open Song Binder Tabs**: Keep multiple songs open at once in the Notebook view, switch between them using the top binder tab strip or bottom **`← Previous Tab` / `Next Tab →`** buttons, and automatically restore your open tabs and font size across app restarts.
-- **Open Setlist in Tabs**: Load an entire Setlist into your Notebook binder tabs in order with one tap.
+- **Open Setlist in Tabs**: Load an entire Setlist into your Notebook binder tabs in order with one tap (Setlists accessible from Index).
 - **Simplified Notebook Sheet**: Clean, distraction-free lyric sheet with persistent font size controls (`A-` / `A+`), **per-song saved auto-scroll speeds** (`.5x`, `.75x`, `1x`, `2x`), inline **Performance Notes** (`Capo 2 • Key of G`), automatic **`[Verse]` / `[Chorus]` section header badges**, favorite star, clear **`☀️ Awake` / `🌙 Auto`** screen wake-lock pill, and plain-text lyric editing.
 - **Android Safe-Area Padding**: Built-in status bar (`pt-safe-status`) and navigation bar (`pb-safe-nav`) spacing so UI controls never crowd system bars.
 
@@ -27,8 +39,8 @@
 - **Safe In-Place APK Updates**: Installing a new `LyricVault.apk` updates the app in place without erasing your saved songs or setlists.
 - **Preloaded "Top 100 Greatest Songs of All Time"**: Pre-seeded with 100 classic tracks and a ready-to-use setlist.
 
-### 4. GitHub Cloud App Updater (Settings)
-- **Live Version Check**: Checks `https://raw.githubusercontent.com/DavidMCoy/LyricVault/main/package.json` against the installed version (`v1.7.0`).
+### 5. GitHub Cloud App Updater (Settings)
+- **Live Version Check**: Checks `https://raw.githubusercontent.com/DavidMCoy/LyricVault/main/package.json` against the installed version (`v1.8.0`).
 - **Direct APK Updates**: Download the latest `LyricVault.apk` directly from `https://github.com/DavidMCoy/LyricVault/raw/main/LyricVault.apk`.
 
 ---

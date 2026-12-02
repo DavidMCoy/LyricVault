@@ -1,32 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="50%" stop-color="#1e1e24" />
-      <stop offset="100%" stop-color="#052e16" />
-    </linearGradient>
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4ade80" />
-      <stop offset="100%" stop-color="#10b981" />
-    </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="16" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-  </defs>
-  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
-  <circle cx="256" cy="256" r="180" fill="#18181b" stroke="#27272a" stroke-width="6"/>
-  
-  <!-- Sound Wave / Lyric Lines -->
-  <rect x="130" y="160" width="160" height="18" rx="9" fill="#52525b" />
-  <rect x="130" y="200" width="220" height="20" rx="10" fill="url(#accentGrad)" filter="url(#glow)" />
-  <rect x="130" y="240" width="140" height="18" rx="9" fill="#52525b" />
-  <rect x="130" y="280" width="180" height="18" rx="9" fill="#3f3f46" />
+  <!-- Warm espresso leather cover -->
+  <rect width="512" height="512" rx="112" fill="#2E221B" />
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#5A4333" stroke-width="4" stroke-dasharray="10 8" />
 
-  <!-- Synchronized Note Symbol -->
-  <g transform="translate(320, 260) scale(1.2)">
-    <circle cx="28" cy="70" r="22" fill="url(#accentGrad)" />
-    <circle cx="78" cy="55" r="22" fill="url(#accentGrad)" />
-    <path d="M48 70 V15 L100 0 V55" fill="none" stroke="url(#accentGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Drop shadow -->
+  <rect x="122" y="102" width="276" height="316" rx="22" fill="#1A130F" opacity="0.45" />
+
+  <!-- Ivory / Cream Journal Sheet -->
+  <rect x="114" y="92" width="276" height="316" rx="20" fill="#FBF8F1" />
+
+  <!-- Saddle-tan bookbinding spine -->
+  <path d="M134 92 H164 V408 H134 C122.95 408 114 399.05 114 388 V112 C114 100.95 122.95 92 134 92 Z" fill="#9A5B2F" />
+  <rect x="160" y="92" width="6" height="316" fill="#C98B56" />
+
+  <!-- Terracotta margin line -->
+  <rect x="200" y="92" width="4" height="316" fill="#C46B58" opacity="0.7" />
+
+  <!-- Ruled paper lines -->
+  <g stroke="#DDD1BF" stroke-width="5" stroke-linecap="round">
+    <line x1="180" y1="154" x2="364" y2="154" />
+    <line x1="180" y1="196" x2="364" y2="196" />
+    <line x1="180" y1="238" x2="364" y2="238" />
+    <line x1="180" y1="280" x2="364" y2="280" />
+    <line x1="180" y1="322" x2="364" y2="322" />
+    <line x1="180" y1="364" x2="364" y2="364" />
   </g>
+
+  <!-- Sage bookmark ribbon -->
+  <path d="M312 86 H348 V176 L330 158 L312 176 Z" fill="#4E6E58" />
+
+  <!-- Espresso musical note emblem -->
+  <path
+    d="M254 196 L312 182 V296 C312 311.5 299.2 324 283.5 324 C267.8 324 255 312.5 255 298.5 C255 284.5 267.8 273 283.5 273 C289.8 273 295.6 274.8 300.2 278 V218 L256 229 V314 C256 329.5 243.2 342 227.5 342 C211.8 342 199 330.5 199 316.5 C199 302.5 211.8 291 227.5 291 C233.8 291 239.6 292.8 244.2 296 V208 C244.2 201.6 248.4 197.2 254 196 Z"
+    fill="#2E221B"
+  />
 </svg>

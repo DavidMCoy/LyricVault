@@ -1,34 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportHeight="108"
-    android:viewportWidth="108">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft drop shadow under journal (safe zone 24..84) -->
     <path
-        android:fillType="evenOdd"
-        android:pathData="M32,64C32,64 38.39,52.99 44.13,50.95C51.37,48.37 70.14,49.57 70.14,49.57L108.26,87.69L108,109.01L75.97,107.97L32,64Z"
-        android:strokeColor="#00000000"
-        android:strokeWidth="1">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="78.5885"
-                android:endY="90.9159"
-                android:startX="48.7653"
-                android:startY="61.0927"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:fillColor="#40000000"
+        android:pathData="M31,27 L77,27 C79.2,27 81,28.8 81,31 L81,79 C81,81.2 79.2,83 77,83 L31,83 C29.3,83 28,81.7 28,80 L28,30 C28,28.3 29.3,27 31,27 Z" />
+
+    <!-- Cream / ivory journal page -->
     <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M66.94,46.02L66.94,46.02C72.44,50.07 76,56.61 76,64L32,64C32,56.61 35.56,50.11 40.98,46.06L36.18,41.19C35.45,40.45 35.45,39.3 36.18,38.56C36.91,37.81 38.05,37.81 38.78,38.56L44.25,44.05C47.18,42.57 50.48,41.71 54,41.71C57.48,41.71 60.78,42.57 63.68,44.05L69.11,38.56C69.84,37.81 70.98,37.81 71.71,38.56C72.44,39.3 72.44,40.45 71.71,41.19L66.94,46.02ZM62.94,56.92C64.08,56.92 65,56.01 65,54.88C65,53.76 64.08,52.85 62.94,52.85C61.8,52.85 60.88,53.76 60.88,54.88C60.88,56.01 61.8,56.92 62.94,56.92ZM45.06,56.92C46.2,56.92 47.13,56.01 47.13,54.88C47.13,53.76 46.2,52.85 45.06,52.85C43.92,52.85 43,53.76 43,54.88C43,56.01 43.92,56.92 45.06,56.92Z"
-        android:strokeColor="#00000000"
-        android:strokeWidth="1" />
+        android:fillColor="#FBF8F1"
+        android:pathData="M30,26 L75,26 C77.2,26 79,27.8 79,30 L79,78 C79,80.2 77.2,82 75,82 L30,82 C28.3,82 27,80.7 27,79 L27,29 C27,27.3 28.3,26 30,26 Z" />
+
+    <!-- Saddle-tan bookbinding spine -->
+    <path
+        android:fillColor="#9A5B2F"
+        android:pathData="M29,26 L36,26 L36,82 L29,82 C27.8,82 27,81.1 27,79.8 L27,28.2 C27,26.9 27.8,26 29,26 Z" />
+
+    <!-- Spine highlight crease -->
+    <path
+        android:fillColor="#C98B56"
+        android:pathData="M35.2,26 L36.6,26 L36.6,82 L35.2,82 Z" />
+
+    <!-- Terracotta vertical margin rule -->
+    <path
+        android:fillColor="#C46B58"
+        android:pathData="M43,26 L44,26 L44,82 L43,82 Z" />
+
+    <!-- Ruled paper lines -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39,37 L74,37 M39,45 L74,45 M39,53 L74,53 M39,61 L74,61 M39,69 L74,69 M39,77 L74,77"
+        android:strokeColor="#DDD1BF"
+        android:strokeWidth="1.1" />
+
+    <!-- Sage green bookmark ribbon at top right -->
+    <path
+        android:fillColor="#4E6E58"
+        android:pathData="M65,25 L72,25 L72,41 L68.5,38 L65,41 Z" />
+
+    <!-- Warm espresso musical note emblem -->
+    <path
+        android:fillColor="#2E221B"
+        android:pathData="M56,44 L66,41.5 L66,61.5 C66,64.2 63.7,66.4 60.8,66.4 C58.1,66.4 56,64.4 56,62 C56,59.6 58.1,57.7 60.8,57.7 C61.9,57.7 62.9,58 63.7,58.6 L63.7,47.8 L56.2,49.7 L56.2,64.5 C56.2,67.2 53.9,69.4 51,69.4 C48.3,69.4 46.2,67.4 46.2,65 C46.2,62.6 48.3,60.7 51,60.7 C52.1,60.7 53.1,61 53.9,61.6 L53.9,46.2 C53.9,45.1 54.8,44.3 56,44 Z" />
 </vector>

@@ -51,7 +51,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
           particleCount: 50,
           spread: 60,
           origin: { y: 0.8 },
-          colors: ['#10b981', '#38bdf8', '#fbbf24']
+          colors: ['#9A5B2F', '#C98B56', '#4E6E58', '#D4B494']
         });
       } catch (e) {}
       alert(`Imported ${count} songs from Spotify Top 100 Playlist!`);
@@ -145,23 +145,23 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
     <div className="p-4 max-w-2xl mx-auto space-y-4 pb-36 animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h2 className="text-base font-bold text-neutral-100 flex items-center gap-2">
-          <ListMusic className="w-5 h-5 text-emerald-400" />
+        <h2 className="font-serif text-base font-bold text-ink flex items-center gap-2">
+          <ListMusic className="w-5 h-5 text-accent" />
           Setlists & Playlists
         </h2>
         <div className="flex items-center gap-2">
           <button
             onClick={handleImportSpotify}
             disabled={isSyncingSpotify}
-            className="px-2.5 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-colors"
+            className="px-2.5 py-1.5 rounded-xl bg-sage-soft hover:opacity-90 border border-sage-border text-sage text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all"
             title="Import Spotify Top 100 Playlist"
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <Sparkles className="w-3.5 h-3.5" />
             {isSyncingSpotify ? 'Syncing...' : 'Sync Spotify Top 100'}
           </button>
           <button
             onClick={() => setIsCreating(true)}
-            className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold flex items-center gap-1 active:scale-95 shadow-md shadow-emerald-950"
+            className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-xs font-bold flex items-center gap-1 active:scale-95 shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
             New Setlist
@@ -171,33 +171,33 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
 
       {/* Create Playlist Form */}
       {isCreating && (
-        <div className="bg-neutral-900 border border-neutral-700/80 rounded-2xl p-4 space-y-3 animate-fade-in shadow-xl">
-          <h3 className="text-xs font-bold text-neutral-200">Create New Setlist / Playlist</h3>
+        <div className="bg-elevated border border-paper-border rounded-2xl p-4 space-y-3 animate-fade-in shadow-md">
+          <h3 className="font-serif text-xs font-bold text-ink">Create New Setlist / Playlist</h3>
           <input
             type="text"
             placeholder="Playlist name (e.g. Acoustic Gig Set)"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-100 focus:outline-none focus:border-emerald-500"
+            className="w-full bg-surface border border-paper-border rounded-xl px-3 py-2 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent"
           />
           <input
             type="text"
             placeholder="Description (optional)"
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
-            className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-100 focus:outline-none focus:border-emerald-500"
+            className="w-full bg-surface border border-paper-border rounded-xl px-3 py-2 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:border-accent"
           />
           <div className="flex items-center justify-end gap-2 pt-1">
             <button
               onClick={() => setIsCreating(false)}
-              className="px-3 py-1.5 rounded-xl bg-neutral-800 text-neutral-400 hover:text-neutral-200 text-xs"
+              className="px-3 py-1.5 rounded-xl bg-inset text-ink-muted hover:text-ink text-xs"
             >
               Cancel
             </button>
             <button
               onClick={handleCreatePlaylist}
               disabled={!newName.trim()}
-              className="px-3 py-1.5 rounded-xl bg-emerald-500 disabled:opacity-50 text-black font-semibold text-xs flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl bg-accent disabled:opacity-50 text-accent-ink font-semibold text-xs flex items-center gap-1"
             >
               <Check className="w-3.5 h-3.5" /> Save
             </button>
@@ -211,19 +211,19 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
           <div
             key={pl.id}
             onClick={() => handleSelectPlaylist(pl)}
-            className={`cursor-pointer rounded-2xl p-4 border transition-all active:scale-98 ${
+            className={`cursor-pointer rounded-2xl p-4 border transition-all active:scale-98 shadow-sm ${
               activePlaylist?.id === pl.id
-                ? 'bg-neutral-850 border-emerald-500 shadow-md shadow-emerald-950/20'
-                : 'bg-neutral-900/80 border-neutral-800 hover:border-neutral-700'
+                ? 'bg-elevated border-accent shadow-md'
+                : 'bg-surface border-paper-border hover:border-accent-border'
             }`}
           >
             <div className="flex items-start justify-between">
               <div className="min-w-0 pr-2">
-                <h4 className="font-bold text-sm text-neutral-100 break-words leading-snug">{pl.name}</h4>
+                <h4 className="font-serif font-bold text-sm text-ink break-words leading-snug">{pl.name}</h4>
                 {pl.description && (
-                  <p className="text-xs text-neutral-400 mt-1 break-words leading-relaxed">{pl.description}</p>
+                  <p className="text-xs text-ink-muted mt-1 break-words leading-relaxed">{pl.description}</p>
                 )}
-                <span className="inline-block text-[11px] font-medium text-emerald-400 mt-2">
+                <span className="inline-block text-[11px] font-semibold text-accent mt-2">
                   {pl.songIds.length} {pl.songIds.length === 1 ? 'song' : 'songs'}
                 </span>
               </div>
@@ -232,7 +232,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                   e.stopPropagation();
                   handleDeletePlaylist(pl.id);
                 }}
-                className="p-1.5 text-neutral-500 hover:text-red-400 rounded-lg hover:bg-neutral-800 shrink-0"
+                className="p-1.5 text-ink-subtle hover:text-rust rounded-lg hover:bg-rust-soft shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -243,12 +243,12 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
 
       {/* Selected Playlist Songs (Grouped by Artist -> Song Title) */}
       {activePlaylist && (
-        <div className="mt-6 space-y-4 animate-fade-in border-t border-neutral-800 pt-4">
-          <div className="flex items-center justify-between">
+        <div className="mt-6 space-y-4 animate-fade-in border-t border-paper-border pt-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="min-w-0 pr-2">
-              <h3 className="text-sm font-bold text-neutral-100 break-words flex items-center gap-2">
+              <h3 className="font-serif text-sm font-bold text-ink break-words flex items-center gap-2">
                 <span>{activePlaylist.name}</span>
-                <span className="text-xs text-neutral-400 font-normal">({playlistSongs.length} songs)</span>
+                <span className="font-sans text-xs text-ink-muted font-normal">({playlistSongs.length} songs)</span>
               </h3>
             </div>
             {playlistSongs.length > 0 && (
@@ -256,7 +256,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                 {onOpenSetlistAsTabs && (
                   <button
                     onClick={() => onOpenSetlistAsTabs(playlistSongs)}
-                    className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-md shadow-amber-950 active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95"
                     title="Open setlist songs as Notebook tabs in order"
                   >
                     <BookOpen className="w-3.5 h-3.5" /> Open Setlist in Tabs
@@ -264,44 +264,44 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                 )}
                 <button
                   onClick={() => onSelectSong(playlistSongs[0])}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-500 text-black font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-md shadow-emerald-950 active:scale-95"
+                  className="px-3 py-1.5 rounded-xl bg-sage-soft border border-sage-border text-sage font-bold text-xs flex items-center gap-1.5 shrink-0 active:scale-95"
                 >
-                  <Play className="w-3.5 h-3.5 fill-black" /> First Song
+                  <Play className="w-3.5 h-3.5 fill-current" /> First Song
                 </button>
               </div>
             )}
           </div>
 
           {playlistSongs.length === 0 ? (
-            <p className="text-xs text-neutral-500 py-4 text-center">
-              No songs in this setlist yet. Go to your Library to add songs!
+            <p className="text-xs text-ink-muted py-4 text-center">
+              No songs in this setlist yet. Go to your Index to add songs!
             </p>
           ) : (
             <div className="space-y-3">
               {groupedPlaylistSongs.map(([artist, songs]) => (
-                <div key={artist} className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-3 space-y-2">
-                  <div className="flex items-center gap-2 border-b border-neutral-800 pb-2">
-                    <Users className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-xs font-bold text-neutral-200 break-words">{artist}</span>
-                    <span className="text-[10px] text-neutral-500">({songs.length})</span>
+                <div key={artist} className="bg-surface border border-paper-border rounded-2xl p-3 space-y-2 shadow-sm">
+                  <div className="flex items-center gap-2 border-b border-paper-border pb-2">
+                    <Users className="w-3.5 h-3.5 text-accent" />
+                    <span className="font-serif text-xs font-bold text-ink break-words">{artist}</span>
+                    <span className="text-[10px] text-ink-muted">({songs.length})</span>
                   </div>
 
                   <div className="space-y-1.5">
                     {songs.map((song) => (
                       <div
                         key={song.id}
-                        className="bg-neutral-950/70 hover:bg-neutral-850 border border-neutral-800/80 rounded-xl p-2.5 flex items-center justify-between gap-3 transition-colors"
+                        className="bg-elevated hover:bg-inset/70 border border-paper-border rounded-xl p-2.5 flex items-center justify-between gap-3 transition-colors"
                       >
                         <div
                           onClick={() => onSelectSong(song)}
                           className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-neutral-100 break-words leading-snug">
+                            <p className="font-serif text-xs font-bold text-ink break-words leading-snug">
                               {song.trackName}
                             </p>
                             {song.albumName && (
-                              <p className="text-[10px] text-neutral-500 break-words mt-0.5">
+                              <p className="text-[10px] text-ink-muted break-words mt-0.5">
                                 {song.albumName}
                               </p>
                             )}
@@ -309,7 +309,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                         </div>
                         <button
                           onClick={() => handleRemoveSongFromPlaylist(song.id)}
-                          className="p-1 text-neutral-500 hover:text-red-400 shrink-0"
+                          className="p-1 text-ink-subtle hover:text-rust shrink-0"
                           title="Remove from playlist"
                         >
                           <X className="w-4 h-4" />
@@ -349,16 +349,16 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({ song, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-sm p-4 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+      <div className="bg-elevated border border-paper-border rounded-3xl w-full max-w-sm p-4 space-y-4 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-paper-border pb-3">
           <div className="min-w-0 pr-2">
-            <h3 className="font-bold text-neutral-100 text-sm">Add to Setlist</h3>
-            <p className="text-xs text-neutral-400 break-words mt-0.5 leading-snug">
-              {song.trackName} <span className="text-neutral-500">• {song.artistName}</span>
+            <h3 className="font-serif font-bold text-ink text-sm">Add to Setlist</h3>
+            <p className="text-xs text-ink-muted break-words mt-0.5 leading-snug">
+              {song.trackName} <span className="text-ink-subtle">• {song.artistName}</span>
             </p>
           </div>
-          <button onClick={onClose} className="p-1 text-neutral-400 hover:text-neutral-200 shrink-0">
+          <button onClick={onClose} className="p-1 text-ink-muted hover:text-ink shrink-0">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -372,12 +372,12 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({ song, on
                 onClick={() => handleToggleSongInPlaylist(pl)}
                 className={`w-full text-left p-3 rounded-xl border flex items-center justify-between text-xs transition-colors ${
                   isAdded
-                    ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-300'
-                    : 'bg-neutral-950 border-neutral-800 text-neutral-300 hover:bg-neutral-800'
+                    ? 'bg-sage-soft border-sage-border text-sage font-semibold'
+                    : 'bg-surface border-paper-border text-ink hover:bg-inset'
                 }`}
               >
                 <span className="break-words font-medium mr-2">{pl.name}</span>
-                {isAdded && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                {isAdded && <Check className="w-4 h-4 text-sage shrink-0" />}
               </button>
             );
           })}
@@ -385,7 +385,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({ song, on
 
         <button
           onClick={onClose}
-          className="w-full py-2.5 bg-emerald-500 text-black font-bold rounded-xl text-xs active:scale-98"
+          className="w-full py-2.5 bg-accent hover:bg-accent-hover text-accent-ink font-bold rounded-xl text-xs active:scale-98"
         >
           Done
         </button>

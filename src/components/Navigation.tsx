@@ -1,7 +1,16 @@
 import React from 'react';
-import { Search, BookMarked, ListMusic, BookOpen, Settings, Wifi, WifiOff } from 'lucide-react';
+import {
+  Search,
+  BookMarked,
+  BookOpen,
+  Settings,
+  Wifi,
+  WifiOff,
+  Quote,
+  ArrowLeft,
+} from 'lucide-react';
 
-export type NavTab = 'search' | 'library' | 'playlists' | 'player' | 'settings';
+export type NavTab = 'search' | 'library' | 'playlists' | 'player' | 'quotes' | 'settings';
 
 interface NavigationProps {
   currentTab: NavTab;
@@ -20,37 +29,37 @@ export const BottomNavigation: React.FC<NavigationProps> = ({
   const tabs: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'library', label: 'Index', icon: <BookMarked className="w-5 h-5" /> },
     { id: 'player', label: 'Notebook', icon: <BookOpen className="w-5 h-5" /> },
-    { id: 'playlists', label: 'Setlists', icon: <ListMusic className="w-5 h-5" /> },
+    { id: 'quotes', label: 'Quotes', icon: <Quote className="w-5 h-5" /> },
     { id: 'search', label: 'Look Up', icon: <Search className="w-5 h-5" /> },
-    { id: 'settings', label: 'Settings', icon: <Settings className="w-5 h-5" /> },
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-neutral-900/95 backdrop-blur-md border-t border-neutral-800 pb-safe-nav">
-      <div className="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-1">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-paper-border pb-safe-nav shadow-sm">
+      <div className="max-w-md mx-auto flex items-center justify-around px-3 pt-2 pb-1">
         {tabs.map((tab) => {
-          const isActive = currentTab === tab.id;
+          const isActive =
+            currentTab === tab.id || (tab.id === 'library' && currentTab === 'playlists');
           return (
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-all duration-200 active:scale-95 ${
+              className={`relative flex flex-col items-center justify-center flex-1 py-1.5 px-2 rounded-xl transition-all duration-200 active:scale-95 ${
                 isActive
-                  ? 'text-amber-400 font-semibold'
-                  : 'text-neutral-400 hover:text-neutral-200'
+                  ? 'text-accent font-bold'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <div className="relative">
                 {tab.icon}
                 {tab.id === 'player' && openTabsCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-amber-500 text-black text-[10px] font-extrabold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-accent text-accent-ink text-[10px] font-extrabold rounded-full flex items-center justify-center shadow-sm">
                     {openTabsCount}
                   </span>
                 )}
               </div>
               <span className="text-[11px] mt-1 tracking-tight">{tab.label}</span>
               {isActive && (
-                <div className="w-6 h-1 bg-amber-500 rounded-full mt-0.5 animate-fade-in" />
+                <div className="w-6 h-1 bg-accent rounded-full mt-0.5 animate-fade-in" />
               )}
             </button>
           );
@@ -63,33 +72,71 @@ export const BottomNavigation: React.FC<NavigationProps> = ({
 interface HeaderProps {
   title: string;
   isOnline: boolean;
+  onOpenSettings?: () => void;
+  isSettingsActive?: boolean;
+  onBack?: () => void;
   rightAction?: React.ReactNode;
 }
 
-export const AppHeader: React.FC<HeaderProps> = ({ title, isOnline, rightAction }) => {
+export const AppHeader: React.FC<HeaderProps> = ({
+  title,
+  isOnline,
+  onOpenSettings,
+  isSettingsActive = false,
+  onBack,
+  rightAction,
+}) => {
   return (
-    <header className="sticky top-0 z-30 bg-neutral-950/95 backdrop-blur-md border-b border-neutral-800/80 px-4 pb-3 pt-safe-status flex items-center justify-between">
-      <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center shadow-md shadow-amber-950">
-          <BookOpen className="w-4 h-4 text-black stroke-[2.5]" />
-        </div>
-        <div>
-          <h1 className="text-lg font-bold text-neutral-100 leading-none">{title}</h1>
-          <div className="flex items-center gap-1.5 mt-0.5">
+    <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-paper-border px-4 pb-3 pt-safe-status flex items-center justify-between shadow-sm">
+      <div className="flex items-center gap-2.5 min-w-0">
+        {onBack ? (
+          <button
+            onClick={onBack}
+            aria-label="Back to Index"
+            className="w-8 h-8 rounded-xl bg-inset hover:bg-accent-soft border border-paper-border flex items-center justify-center text-ink transition-colors active:scale-95 shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4 text-accent" />
+          </button>
+        ) : (
+          <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center shadow-sm shrink-0">
+            <BookOpen className="w-4 h-4 text-accent-ink stroke-[2.2]" />
+          </div>
+        )}
+
+        <div className="min-w-0">
+          <h1 className="font-serif text-lg font-bold text-ink leading-none truncate">
+            {title}
+          </h1>
+          <div className="flex items-center gap-1.5 mt-1">
             {isOnline ? (
-              <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-medium">
+              <span className="flex items-center gap-1 text-[10px] text-sage font-medium">
                 <Wifi className="w-2.5 h-2.5" /> Online (Lyric Lookup Ready)
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-[10px] text-amber-400 font-medium">
-                <WifiOff className="w-2.5 h-2.5" /> Offline Lyric Notebook
+              <span className="flex items-center gap-1 text-[10px] text-accent font-medium">
+                <WifiOff className="w-2.5 h-2.5" /> Offline Lyric Journal
               </span>
             )}
           </div>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+
+      <div className="flex items-center gap-2 shrink-0">
         {rightAction}
+        {onOpenSettings && (
+          <button
+            onClick={onOpenSettings}
+            aria-label="Settings"
+            title="Settings & Appearance"
+            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all active:scale-95 ${
+              isSettingsActive
+                ? 'bg-accent text-accent-ink border-accent shadow-sm'
+                : 'bg-inset hover:bg-accent-soft text-ink-muted hover:text-ink border-paper-border'
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </header>
   );

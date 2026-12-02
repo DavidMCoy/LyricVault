@@ -1,7 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Plus, Search, Star, Music, FileUp, FolderPlus, 
-  Users, List, ChevronDown, ChevronRight, BookOpen, X
+import {
+  Plus,
+  Search,
+  Star,
+  Music,
+  FileUp,
+  FolderPlus,
+  Users,
+  List,
+  ChevronDown,
+  ChevronRight,
+  BookOpen,
+  X,
 } from 'lucide-react';
 import { Song } from '../types/lyrics';
 import { searchLocalSongs, deleteSong, toggleFavorite } from '../services/db';
@@ -28,17 +38,19 @@ interface LibraryViewProps {
 
 type ViewMode = 'grouped' | 'flat';
 
+const VIEW_MODE_STORAGE_KEY = 'lyricvault_index_view_mode_v1';
+
 const ALPHABET_TABS = [
   'ALL', '★', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
-  'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '#'
+  'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '#',
 ];
 
 const TAB_COLORS = [
-  'border-amber-500/80 text-amber-300',
-  'border-emerald-500/80 text-emerald-300',
-  'border-sky-500/80 text-sky-300',
-  'border-rose-500/80 text-rose-300',
-  'border-violet-500/80 text-violet-300',
+  'border-t-[#9A5B2F]',
+  'border-t-[#4E6E58]',
+  'border-t-[#5B6F82]',
+  'border-t-[#A3473C]',
+  'border-t-[#7A627E]',
 ];
 
 export const LibraryView: React.FC<LibraryViewProps> = ({
@@ -54,7 +66,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const [songs, setSongs] = useState<Song[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeLetter, setActiveLetter] = useState<string>('ALL');
-  const [viewMode, setViewMode] = useState<ViewMode>('grouped');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    try {
+      const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+      if (saved === 'flat' || saved === 'grouped') return saved;
+    } catch {
+      // Ignore storage error
+    }
+    return 'grouped';
+  });
   const [expandedArtists, setExpandedArtists] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
 
@@ -85,7 +105,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   // Determine which alphabet letters exist in current song list using dedicated sort metadata tags
   const availableLetters = useMemo(() => {
     const set = new Set<string>(['ALL']);
-    if (songs.some(s => s.isFavorite)) set.add('★');
+    if (songs.some((s) => s.isFavorite)) set.add('★');
     for (const s of songs) {
       const sortTag = getSongSortTag(s, viewMode);
       set.add(getSortBucketLetter(sortTag));
@@ -93,18 +113,34 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     return set;
   }, [songs, viewMode]);
 
+  const handleChangeViewMode = (nextMode: ViewMode) => {
+    setViewMode(nextMode);
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage error
+    }
+    if (activeLetter !== 'ALL' && activeLetter !== '★') {
+      const hasMatch = songs.some(
+        (s) => getSortBucketLetter(getSongSortTag(s, nextMode)) === activeLetter
+      );
+      if (!hasMatch) {
+        setActiveLetter('ALL');
+      }
+    }
+  };
+
   // Filter songs by selected notebook tab (ALL, ★, A-Z, #) using sort metadata tag
   const filteredSongs = useMemo(() => {
     if (activeLetter === 'ALL') return songs;
-    if (activeLetter === '★') return songs.filter(s => s.isFavorite);
-    return songs.filter(s => {
+    if (activeLetter === '★') return songs.filter((s) => s.isFavorite);
+    return songs.filter((s) => {
       const sortTag = getSongSortTag(s, viewMode);
       return getSortBucketLetter(sortTag) === activeLetter;
     });
   }, [songs, activeLetter, viewMode]);
 
-  // Group songs by normalized Artist Fingerprint (so AC DC, Ac-Dc, AC/DC merge into 1 band)
-  // and sort by dedicated `artistSortName` (so "The Beatles" sorts under "B" as "Beatles, The")
+  // Group songs by normalized Artist Fingerprint and sort by dedicated `artistSortName`
   const artistGroups = useMemo(() => {
     const map = new Map<
       string,
@@ -165,7 +201,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   }, [filteredSongs]);
 
   const toggleArtistExpand = (artistKey: string) => {
-    setExpandedArtists(prev => {
+    setExpandedArtists((prev) => {
       const next = new Set(prev);
       if (next.has(artistKey)) {
         next.delete(artistKey);
@@ -176,16 +212,18 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     });
   };
 
+  const isFiltering = searchQuery.trim().length > 0;
+
   const isAnyVisibleExpanded = useMemo(
-    () => artistGroups.some((g) => expandedArtists.has(g.key)),
-    [artistGroups, expandedArtists]
+    () => isFiltering || artistGroups.some((g) => expandedArtists.has(g.key)),
+    [artistGroups, expandedArtists, isFiltering]
   );
 
   const handleToggleExpandAll = () => {
     if (isAnyVisibleExpanded) {
       setExpandedArtists(new Set());
     } else {
-      setExpandedArtists(new Set(artistGroups.map(g => g.key)));
+      setExpandedArtists(new Set(artistGroups.map((g) => g.key)));
     }
   };
 
@@ -216,15 +254,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
   return (
     <div className="p-3 sm:p-4 max-w-3xl mx-auto space-y-3.5 pb-36 animate-fade-in">
-      {/* Open Song Notebook Tabs Strip (Quick Jump to Open Lyric Sheets) */}
+      {/* Open Song Notebook Tabs Strip */}
       {openSongs.length > 0 && (
-        <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-2.5">
-          <div className="text-xs font-bold uppercase tracking-wider text-neutral-400 px-2 pb-2 flex items-center justify-between">
+        <div className="bg-surface border border-paper-border rounded-2xl p-2.5 shadow-sm">
+          <div className="text-xs font-bold uppercase tracking-wider text-ink-muted px-2 pb-2 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-amber-400" />
+              <BookOpen className="w-3.5 h-3.5 text-accent" />
               Open Lyric Tabs ({openSongs.length})
             </span>
-            <span className="text-neutral-500 text-[11px]">Tap to open sheet</span>
+            <span className="text-ink-subtle text-[11px]">Tap to open sheet</span>
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             {openSongs.map((s, idx) => {
@@ -234,17 +272,17 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 <div
                   key={s.id}
                   onClick={() => onSelectSong(s)}
-                  className={`group flex items-center gap-3 pl-4 pr-2.5 py-2.5 rounded-t-2xl rounded-b-lg border-t-[3px] border-x border-b cursor-pointer shrink-0 max-w-[260px] transition-all ${
+                  className={`group flex items-center gap-3 pl-4 pr-2.5 py-2.5 rounded-t-2xl rounded-b-lg border-t-[3px] border-x border-b cursor-pointer shrink-0 max-w-[260px] transition-all ${colorClass} ${
                     isCurrent
-                      ? `bg-neutral-800 border-neutral-700 ${colorClass} font-bold shadow-sm`
-                      : 'bg-neutral-950/80 border-neutral-800/80 text-neutral-400 hover:text-neutral-200 hover:bg-neutral-850'
+                      ? 'bg-elevated border-x-paper-border border-b-paper-border text-ink font-bold shadow-sm'
+                      : 'bg-inset/70 border-x-paper-border/70 border-b-paper-border/70 text-ink-muted hover:text-ink hover:bg-elevated/60'
                   }`}
                 >
                   <span className="text-sm leading-tight truncate">{s.trackName}</span>
                   {onCloseOpenSong && (
                     <button
                       onClick={(e) => onCloseOpenSong(s.id, e)}
-                      className="p-1.5 rounded-lg bg-neutral-800/70 hover:bg-red-950/70 text-neutral-300 hover:text-red-400 active:scale-90 transition-all shrink-0"
+                      className="p-1.5 rounded-lg bg-inset hover:bg-rust-soft text-ink-muted hover:text-rust active:scale-90 transition-all shrink-0"
                       title="Close tab"
                     >
                       <X className="w-4 h-4 stroke-[2.5]" />
@@ -260,8 +298,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       {/* Top Action Bar */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-semibold text-neutral-200 flex items-center gap-1.5 active:scale-95 transition-all">
-            <FileUp className="w-3.5 h-3.5 text-amber-400" />
+          <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-surface hover:bg-inset border border-paper-border text-xs font-semibold text-ink flex items-center gap-1.5 active:scale-95 transition-all shadow-sm">
+            <FileUp className="w-3.5 h-3.5 text-accent" />
             Import Text / .LRC
             <input
               type="file"
@@ -273,7 +311,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
           <button
             onClick={onCreateNew}
-            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all shadow-md shadow-amber-950/50"
+            className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all shadow-sm"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             New Lyric Sheet
@@ -282,87 +320,95 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
         <button
           onClick={onOpenPlaylists}
-          className="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-semibold text-amber-400 flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-xl bg-surface hover:bg-accent-soft border border-paper-border text-xs font-bold text-accent flex items-center gap-1.5 active:scale-95 transition-all shadow-sm"
         >
           <FolderPlus className="w-3.5 h-3.5" />
           Setlists
         </button>
       </div>
 
-      {/* Local Search Bar & View Mode Toggle */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
+      {/* Prominent Labeled "By Artist | By Song" Index Switch + Filter Box */}
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-2 gap-1.5 bg-surface border border-paper-border rounded-2xl p-1 shadow-sm">
+          <button
+            type="button"
+            onClick={() => handleChangeViewMode('grouped')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 ${
+              viewMode === 'grouped'
+                ? 'bg-accent text-accent-ink shadow-sm'
+                : 'text-ink-muted hover:text-ink hover:bg-inset/60'
+            }`}
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span>By Artist</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleChangeViewMode('flat')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 ${
+              viewMode === 'flat'
+                ? 'bg-accent text-accent-ink shadow-sm'
+                : 'text-ink-muted hover:text-ink hover:bg-inset/60'
+            }`}
+          >
+            <List className="w-4 h-4 shrink-0" />
+            <span>By Song</span>
+          </button>
+        </div>
+
+        <div className="relative">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter notebook by song, artist, or lyrics..."
-            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl py-2 pl-9 pr-8 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-amber-500"
+            placeholder={
+              viewMode === 'grouped'
+                ? 'Filter by artist, song title, or lyric line...'
+                : 'Filter songs A–Z by title, artist, or lyrics...'
+            }
+            className="w-full bg-elevated border border-paper-border focus:border-accent rounded-xl py-2.5 pl-9 pr-8 text-xs text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/20 shadow-sm"
           />
-          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-2.5" />
+          <Search className="w-3.5 h-3.5 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2" />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-2 text-neutral-500 hover:text-neutral-200"
+              aria-label="Clear filter"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink"
             >
               <X className="w-4 h-4" />
             </button>
           )}
-        </div>
-
-        {/* Grouped by Artist vs By Song Title Toggle */}
-        <div className="flex items-center bg-neutral-900 border border-neutral-800 rounded-xl p-0.5 shrink-0">
-          <button
-            onClick={() => setViewMode('grouped')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
-              viewMode === 'grouped' ? 'bg-amber-500 text-black font-bold' : 'text-neutral-400 hover:text-neutral-200'
-            }`}
-            title="Group by Artist"
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Artists</span>
-          </button>
-          <button
-            onClick={() => setViewMode('flat')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
-              viewMode === 'flat' ? 'bg-amber-500 text-black font-bold' : 'text-neutral-400 hover:text-neutral-200'
-            }`}
-            title="Alphabetical Song List"
-          >
-            <List className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Songs</span>
-          </button>
         </div>
       </div>
 
       {/* Notebook Binder Layout: Main Content + Right-Hand A-Z Index Tabs */}
       <div className="flex gap-2 items-start">
         {/* Left/Center Notebook Page Area */}
-        <div className="flex-1 min-w-0 bg-neutral-925/60 border border-neutral-800/90 rounded-2xl p-3 shadow-inner">
+        <div className="flex-1 min-w-0 bg-surface border border-paper-border rounded-2xl p-3 shadow-sm">
           {/* Active Divider Header */}
-          <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5 mb-3">
+          <div className="flex items-center justify-between border-b border-paper-border pb-2.5 mb-3">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-lg bg-amber-500 text-black font-extrabold text-xs shadow-sm">
+              <span className="px-2.5 py-0.5 rounded-lg bg-accent text-accent-ink font-extrabold text-xs shadow-sm">
                 {activeLetter === 'ALL' ? 'ALL' : activeLetter === '★' ? '★ FAVORITES' : `TAB ${activeLetter}`}
               </span>
-              <span className="text-xs text-neutral-400">
+              <span className="text-xs text-ink-muted">
                 {viewMode === 'grouped' ? (
                   <>
-                    <strong className="text-neutral-200">{artistGroups.length}</strong> Artists •{' '}
-                    <strong className="text-neutral-200">{filteredSongs.length}</strong> Songs
+                    <strong className="text-ink">{artistGroups.length}</strong> Artists •{' '}
+                    <strong className="text-ink">{filteredSongs.length}</strong> Songs
                   </>
                 ) : (
                   <>
-                    <strong className="text-neutral-200">{flatSortedSongs.length}</strong> Songs
+                    <strong className="text-ink">{flatSortedSongs.length}</strong> Songs
                   </>
                 )}
               </span>
             </div>
 
-            {viewMode === 'grouped' && artistGroups.length > 0 && (
+            {viewMode === 'grouped' && artistGroups.length > 0 && !isFiltering && (
               <button
                 onClick={handleToggleExpandAll}
-                className="text-[11px] text-amber-400 hover:text-amber-300 font-semibold active:scale-95 transition-all"
+                className="text-[11px] text-accent hover:text-accent-hover font-bold active:scale-95 transition-all"
               >
                 {isAnyVisibleExpanded ? 'Collapse All' : 'Expand All'}
               </button>
@@ -372,13 +418,13 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           {/* Empty State */}
           {filteredSongs.length === 0 && !isLoading ? (
             <div className="py-10 text-center space-y-2.5">
-              <div className="w-11 h-11 rounded-2xl bg-neutral-800/80 flex items-center justify-center mx-auto text-neutral-400">
+              <div className="w-11 h-11 rounded-2xl bg-inset border border-paper-border flex items-center justify-center mx-auto text-ink-muted">
                 <Music className="w-5 h-5" />
               </div>
-              <h4 className="text-sm font-bold text-neutral-200">
+              <h4 className="font-serif text-sm font-bold text-ink">
                 {activeLetter !== 'ALL' ? `No entries under "${activeLetter}"` : 'No songs found'}
               </h4>
-              <p className="text-xs text-neutral-400 max-w-xs mx-auto">
+              <p className="text-xs text-ink-muted max-w-xs mx-auto">
                 {activeLetter !== 'ALL'
                   ? 'Select "ALL" or another letter tab on the right.'
                   : 'Use Look Up to download song lyrics or create a new lyric sheet.'}
@@ -386,7 +432,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               {activeLetter !== 'ALL' && (
                 <button
                   onClick={() => setActiveLetter('ALL')}
-                  className="mt-2 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-amber-400"
+                  className="mt-2 px-3 py-1.5 rounded-xl bg-accent-soft hover:bg-accent hover:text-accent-ink border border-accent-border text-xs font-bold text-accent transition-colors"
                 >
                   Show All Songs
                 </button>
@@ -396,7 +442,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             /* Grouped by Canonical Artist -> Sorted by Dedicated Sort Metadata Tag */
             <div className="space-y-2.5">
               {artistGroups.map((group) => {
-                const isExpanded = expandedArtists.has(group.key);
+                // Auto-expand when user is filtering so matching songs reveal immediately
+                const isExpanded = isFiltering || expandedArtists.has(group.key);
                 const initialLetter = getSortBucketLetter(group.sortName);
                 const hasCustomSortLabel =
                   group.sortName.toLowerCase() !== group.artist.toLowerCase();
@@ -404,48 +451,48 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 return (
                   <div
                     key={group.key}
-                    className="bg-neutral-900/90 border border-neutral-800/90 rounded-xl overflow-hidden shadow-sm"
+                    className="bg-elevated border border-paper-border rounded-xl overflow-hidden shadow-sm"
                   >
                     {/* Artist Divider Tab Header */}
                     <div
                       onClick={() => toggleArtistExpand(group.key)}
-                      className={`p-3 bg-neutral-900 hover:bg-neutral-850 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
-                        isExpanded ? 'border-b border-neutral-800/60 bg-neutral-850' : ''
+                      className={`p-3 bg-elevated hover:bg-inset/60 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
+                        isExpanded ? 'border-b border-paper-border bg-inset/40' : ''
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-accent-soft border border-accent-border text-accent font-serif font-bold text-xs flex items-center justify-center shrink-0">
                           {initialLetter}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-sm font-bold text-neutral-100 break-words leading-tight">
+                            <h3 className="font-serif text-sm font-bold text-ink break-words leading-tight">
                               {group.sortName}
                             </h3>
                             {hasCustomSortLabel && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-400 font-medium">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-inset border border-paper-border text-ink-muted font-medium">
                                 {group.artist}
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-neutral-400 mt-0.5">
+                          <p className="text-[11px] text-ink-muted mt-0.5">
                             {group.count} {group.count === 1 ? 'lyric sheet' : 'lyric sheets'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="p-1 text-neutral-400">
+                      <div className="p-1 text-ink-muted">
                         {isExpanded ? (
-                          <ChevronDown className="w-4 h-4 text-amber-400" />
+                          <ChevronDown className="w-4 h-4 text-accent" />
                         ) : (
-                          <ChevronRight className="w-4 h-4 text-neutral-400" />
+                          <ChevronRight className="w-4 h-4 text-ink-subtle" />
                         )}
                       </div>
                     </div>
 
                     {/* Songs for this artist sorted by Track Sort Tag */}
                     {isExpanded && (
-                      <div className="p-2.5 space-y-2 bg-neutral-950/50 animate-fade-in">
+                      <div className="p-2.5 space-y-2 bg-inset/40 animate-fade-in">
                         {group.songs.map((song) => (
                           <SongCard
                             key={song.id}
@@ -502,10 +549,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 disabled={!hasItems && tab !== 'ALL' && tab !== '★'}
                 className={`w-7 sm:w-8 h-6 rounded-r-lg border-y border-r text-[10px] font-extrabold flex items-center justify-center transition-all ${
                   isSelected
-                    ? 'bg-amber-500 text-black border-amber-400 -ml-1 pr-1 shadow-md scale-105 z-10'
+                    ? 'bg-accent text-accent-ink border-accent -ml-1 pr-1 shadow-sm scale-105 z-10'
                     : hasItems
-                    ? 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
-                    : 'bg-neutral-950/40 text-neutral-700 border-neutral-900 cursor-default'
+                    ? 'bg-surface hover:bg-inset text-ink border-paper-border'
+                    : 'bg-inset/40 text-ink-subtle/40 border-paper-border/50 cursor-default'
                 }`}
                 title={tab === '★' ? 'Favorites' : `Section ${tab}`}
               >

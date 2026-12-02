@@ -48,11 +48,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'pwa-192x192.svg', 'pwa-512x512.svg'],
       manifest: {
-        name: 'LyricVault - Offline Android Lyrics Manager',
+        name: 'LyricVault - Offline Song Lyric Journal',
         short_name: 'LyricVault',
-        description: 'Offline-first song lyric notebook with LRCLIB & Open Lyrics',
-        theme_color: '#0a0a0a',
-        background_color: '#0a0a0a',
+        description: 'Offline-first song lyric journal & quotes notebook with LRCLIB',
+        theme_color: '#2E221B',
+        background_color: '#F5EFE6',
         display: 'standalone',
         orientation: 'portrait-primary',
         icons: [
