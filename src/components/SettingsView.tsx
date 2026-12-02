@@ -22,7 +22,8 @@ import {
 import {
   getStorageStats,
   db,
-  importSpotifyTop100Data,
+  importStarterClassicsData,
+  STARTER_PACK_SONG_COUNT,
   deduplicateAndNormalizeDatabase,
 } from '../services/db';
 import { exportFullBackup, importFullBackup } from '../utils/exportImport';
@@ -61,7 +62,7 @@ export const SettingsView: React.FC = () => {
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [importStatus, setImportStatus] = useState<string | null>(null);
-  const INSTALLED_VERSION = '1.8.3';
+  const INSTALLED_VERSION = '1.9.0';
   const GITHUB_APK_URL = 'https://github.com/DavidMCoy/LyricVault/raw/main/LyricVault.apk';
   const GITHUB_PKG_URL = 'https://raw.githubusercontent.com/DavidMCoy/LyricVault/main/package.json';
   const [latestGithubVersion, setLatestGithubVersion] = useState<string | null>(null);
@@ -383,16 +384,16 @@ export const SettingsView: React.FC = () => {
 
         <button
           onClick={async () => {
-            setImportStatus('Importing Spotify Top 100...');
-            const count = await importSpotifyTop100Data();
+            setImportStatus('Importing Starter Songbook...');
+            const count = await importStarterClassicsData();
             await loadStats();
-            setImportStatus(`Successfully synced ${count} songs from Spotify Top 100!`);
+            setImportStatus(`Successfully synced ${count} copyright-free starter songs!`);
             setTimeout(() => setImportStatus(null), 4000);
           }}
           className="w-full py-2.5 px-3 rounded-xl bg-sage-soft hover:opacity-90 border border-sage-border text-xs font-bold text-sage flex items-center justify-center gap-2 transition-opacity active:scale-98 shadow-sm"
         >
           <Sparkles className="w-4 h-4" />
-          Sync Spotify Top 100 Playlist (100 Songs)
+          Sync Starter Songbook ({STARTER_PACK_SONG_COUNT} Songs)
         </button>
 
         <button

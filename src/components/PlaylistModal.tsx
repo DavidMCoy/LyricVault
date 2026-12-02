@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, ListMusic, Trash2, X, Check, Play, Users, Sparkles, BookOpen } from 'lucide-react';
 import { Playlist, Song } from '../types/lyrics';
-import { db, importSpotifyTop100Data } from '../services/db';
+import { db, importStarterClassicsData, STARTER_PACK_SONG_COUNT } from '../services/db';
 import {
   getArtistFingerprint,
   canonicalizeArtistDisplayName,
@@ -26,7 +26,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
   const [isCreating, setIsCreating] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
-  const [isSyncingSpotify, setIsSyncingSpotify] = useState(false);
+  const [isSyncingStarter, setIsSyncingStarter] = useState(false);
 
   useEffect(() => {
     loadPlaylists();
@@ -37,14 +37,14 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
     setPlaylists(list);
   };
 
-  const handleImportSpotify = async () => {
-    setIsSyncingSpotify(true);
+  const handleImportStarterPack = async () => {
+    setIsSyncingStarter(true);
     try {
-      const count = await importSpotifyTop100Data();
+      const count = await importStarterClassicsData();
       await loadPlaylists();
-      const spotifyPl = await db.playlists.get('pl-spotify-top100');
-      if (spotifyPl) {
-        await handleSelectPlaylist(spotifyPl);
+      const starterPl = await db.playlists.get('pl-starter-pack');
+      if (starterPl) {
+        await handleSelectPlaylist(starterPl);
       }
       try {
         confetti({
@@ -54,11 +54,11 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
           colors: ['#9A5B2F', '#C98B56', '#4E6E58', '#D4B494']
         });
       } catch (e) {}
-      alert(`Imported ${count} songs from Spotify Top 100 Playlist!`);
+      alert(`Imported ${count} copyright-free songs from the Starter Pack!`);
     } catch (err: any) {
       alert('Failed to import: ' + err.message);
     } finally {
-      setIsSyncingSpotify(false);
+      setIsSyncingStarter(false);
     }
   };
 
@@ -151,13 +151,13 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
         </h2>
         <div className="flex items-center gap-2">
           <button
-            onClick={handleImportSpotify}
-            disabled={isSyncingSpotify}
+            onClick={handleImportStarterPack}
+            disabled={isSyncingStarter}
             className="px-2.5 py-1.5 rounded-xl bg-sage-soft hover:opacity-90 border border-sage-border text-sage text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all"
-            title="Import Spotify Top 100 Playlist"
+            title="Import Copyright-Free Starter Pack"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            {isSyncingSpotify ? 'Syncing...' : 'Sync Spotify Top 100'}
+            {isSyncingStarter ? 'Syncing...' : `Sync Starter Pack (${STARTER_PACK_SONG_COUNT})`}
           </button>
           <button
             onClick={() => setIsCreating(true)}

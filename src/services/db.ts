@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import { Song, Playlist } from '../types/lyrics';
-import spotifyTop100Data from '../data/spotifyTop100.json';
+import starterClassicsData from '../data/starterClassics.json';
+
+export const STARTER_PACK_SONG_COUNT = starterClassicsData.songs.length;
 import {
   normalizeSongMetadata,
   getArtistFingerprint,
@@ -132,27 +134,18 @@ export async function deduplicateAndNormalizeDatabase(): Promise<{
 }
 
 /**
- * Seed initial Spotify Top 100 songs and playlists if not present,
- * and normalize/deduplicate existing records.
+ * Seed initial copyright-safe starter songs and playlists on first launch,
+ * and normalize/deduplicate existing records without overwriting user libraries.
  */
 export async function initDatabaseDefaults() {
   const count = await db.songs.count();
   if (count === 0) {
-    if (spotifyTop100Data.songs && spotifyTop100Data.songs.length > 0) {
-      const normalizedSongs = (spotifyTop100Data.songs as Song[]).map(normalizeSongMetadata);
+    if (starterClassicsData.songs && starterClassicsData.songs.length > 0) {
+      const normalizedSongs = (starterClassicsData.songs as Song[]).map(normalizeSongMetadata);
       await db.songs.bulkPut(normalizedSongs);
     }
-    if (spotifyTop100Data.playlists && spotifyTop100Data.playlists.length > 0) {
-      await db.playlists.bulkPut(spotifyTop100Data.playlists as Playlist[]);
-    }
-  } else {
-    // If database already exists, make sure Spotify Top 100 playlist is present
-    const pl = await db.playlists.get('pl-spotify-top100');
-    if (!pl && spotifyTop100Data.playlists) {
-      for (const song of spotifyTop100Data.songs) {
-        await db.songs.put(normalizeSongMetadata(song as Song));
-      }
-      await db.playlists.bulkPut(spotifyTop100Data.playlists as Playlist[]);
+    if (starterClassicsData.playlists && starterClassicsData.playlists.length > 0) {
+      await db.playlists.bulkPut(starterClassicsData.playlists as Playlist[]);
     }
   }
 
@@ -160,17 +153,17 @@ export async function initDatabaseDefaults() {
 }
 
 /**
- * Manually import or re-sync Spotify Top 100 into local database
+ * Manually import or re-sync the copyright-safe Starter Pack into local database
  */
-export async function importSpotifyTop100Data(): Promise<number> {
-  for (const song of spotifyTop100Data.songs) {
+export async function importStarterClassicsData(): Promise<number> {
+  for (const song of starterClassicsData.songs) {
     await saveSong(song as Song);
   }
-  for (const pl of spotifyTop100Data.playlists) {
+  for (const pl of starterClassicsData.playlists) {
     await db.playlists.put(pl as Playlist);
   }
   await deduplicateAndNormalizeDatabase();
-  return spotifyTop100Data.songs.length;
+  return starterClassicsData.songs.length;
 }
 
 // Database helper functions

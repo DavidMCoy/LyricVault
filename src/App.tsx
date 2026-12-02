@@ -165,12 +165,12 @@ export function App() {
     if (isEditorOpen) return 'Lyric Sheet Editor';
     switch (currentTab) {
       case 'search': return 'Look Up Lyrics';
-      case 'library': return 'LyricVault Journal';
+      case 'library': return 'Oh, That Song';
       case 'quotes': return 'Quotes & Sparks';
       case 'playlists': return 'Setlists';
       case 'player': return 'Lyric Notebook';
       case 'settings': return 'Journal Settings';
-      default: return 'LyricVault';
+      default: return 'Oh, That Song';
     }
   };
 

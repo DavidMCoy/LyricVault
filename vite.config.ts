@@ -46,30 +46,30 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'pwa-192x192.svg', 'pwa-512x512.svg', 'theme-init.js'],
+      includeAssets: ['favicon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'theme-init.js'],
       manifest: {
-        name: 'LyricVault - Offline Song Lyric Journal',
-        short_name: 'LyricVault',
+        name: 'Oh, That Song - Offline Song Lyric Journal',
+        short_name: 'Oh, That Song',
         description: 'Offline-first song lyric journal & quotes notebook with LRCLIB',
-        theme_color: '#2E221B',
+        theme_color: '#F5EFE6',
         background_color: '#F5EFE6',
         display: 'standalone',
         orientation: 'portrait-primary',
         icons: [
           {
-            src: '/pwa-192x192.svg',
+            src: '/pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/svg+xml'
+            type: 'image/png'
           },
           {
-            src: '/pwa-512x512.svg',
+            src: '/pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/svg+xml'
+            type: 'image/png'
           },
           {
-            src: '/pwa-512x512.svg',
+            src: '/pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]

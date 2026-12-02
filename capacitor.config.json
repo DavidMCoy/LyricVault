@@ -1,6 +1,6 @@
 {
   "appId": "com.lyricvault.app",
-  "appName": "LyricVault",
+  "appName": "Oh, That Song",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

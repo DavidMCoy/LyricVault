@@ -289,7 +289,7 @@ export async function exportFullBackup(): Promise<void> {
   };
 
   const jsonStr = JSON.stringify(backup, null, 2);
-  const filename = `lyricvault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const filename = `oh-that-song-backup-${new Date().toISOString().slice(0, 10)}.json`;
 
   const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
