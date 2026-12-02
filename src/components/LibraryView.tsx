@@ -12,6 +12,7 @@ import {
   ChevronRight,
   BookOpen,
   X,
+  ArrowUp,
 } from 'lucide-react';
 import { Song } from '../types/lyrics';
 import { searchLocalSongs, deleteSong, toggleFavorite } from '../services/db';
@@ -386,9 +387,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         {/* Left/Center Notebook Page Area */}
         <div className="flex-1 min-w-0 bg-surface border border-paper-border rounded-2xl p-3 shadow-sm">
           {/* Active Divider Header */}
-          <div className="flex items-center justify-between border-b border-paper-border pb-2.5 mb-3">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-lg bg-accent text-accent-ink font-extrabold text-xs shadow-sm">
+          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-paper-border pb-2.5 mb-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="px-2.5 py-0.5 rounded-lg bg-accent text-accent-ink font-extrabold text-xs shadow-sm shrink-0">
                 {activeLetter === 'ALL' ? 'ALL' : activeLetter === '★' ? '★ FAVORITES' : `TAB ${activeLetter}`}
               </span>
               <span className="text-xs text-ink-muted">
@@ -408,7 +409,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             {viewMode === 'grouped' && artistGroups.length > 0 && !isFiltering && (
               <button
                 onClick={handleToggleExpandAll}
-                className="text-[11px] text-accent hover:text-accent-hover font-bold active:scale-95 transition-all"
+                className="px-2 py-0.5 rounded-lg bg-accent-soft border border-accent-border text-[11px] font-bold text-accent hover:bg-accent hover:text-accent-ink whitespace-nowrap active:scale-95 transition-all"
               >
                 {isAnyVisibleExpanded ? 'Collapse All' : 'Expand All'}
               </button>
@@ -535,10 +536,16 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         </div>
 
         {/* Right-Side Physical Address Book / Binder A–Z Index Tabs */}
-        <div className="flex flex-col gap-0.5 sticky top-24 z-20 select-none">
+        <div className="flex flex-col gap-0.5 sticky top-24 z-20 select-none shrink-0">
           {ALPHABET_TABS.map((tab) => {
             const isSelected = activeLetter === tab;
             const hasItems = availableLetters.has(tab);
+            const labelTitle =
+              tab === 'ALL'
+                ? 'Show All (Up to Full Index)'
+                : tab === '★'
+                ? 'Favorites'
+                : `Section ${tab}`;
             return (
               <button
                 key={tab}
@@ -547,16 +554,23 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   setExpandedArtists(new Set());
                 }}
                 disabled={!hasItems && tab !== 'ALL' && tab !== '★'}
-                className={`w-7 sm:w-8 h-6 rounded-r-lg border-y border-r text-[10px] font-extrabold flex items-center justify-center transition-all ${
+                className={`w-8 h-6 rounded-r-lg border-y border-r text-[10px] font-extrabold flex items-center justify-center transition-all ${
                   isSelected
-                    ? 'bg-accent text-accent-ink border-accent -ml-1 pr-1 shadow-sm scale-105 z-10'
+                    ? 'bg-accent text-accent-ink border-accent shadow-sm scale-105 z-10'
                     : hasItems
                     ? 'bg-surface hover:bg-inset text-ink border-paper-border'
                     : 'bg-inset/40 text-ink-subtle/40 border-paper-border/50 cursor-default'
                 }`}
-                title={tab === '★' ? 'Favorites' : `Section ${tab}`}
+                title={labelTitle}
+                aria-label={tab === 'ALL' ? 'Show all entries' : labelTitle}
               >
-                {tab === '★' ? <Star className="w-3 h-3 fill-current" /> : tab}
+                {tab === 'ALL' ? (
+                  <ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
+                ) : tab === '★' ? (
+                  <Star className="w-3 h-3 fill-current" />
+                ) : (
+                  tab
+                )}
               </button>
             );
           })}

@@ -1,4 +1,4 @@
-# LyricVault (v1.8.0) — Standalone Offline Android Lyric Journal & Quotes Notebook
+# LyricVault (v1.8.2) — Standalone Offline Android Lyric Journal & Quotes Notebook
 
 **LyricVault** is a standalone, offline-first Android application styled as a warm **Lyric Journal & Quotes Notebook** with both Light Paper and Dark Leather themes. It lets you search, store locally, organize, discover lyric quotes/snippets offline, and read song lyrics anytime powered by **LRCLIB** and open lyrics databases.
 
@@ -7,7 +7,7 @@
 
 ---
 
-## 🌟 Key Features (v1.8.0)
+## 🌟 Key Features (v1.8.2)
 
 ### 1. Warm Journal Aesthetic & Light / Dark Themes
 - **Warm Paper & Evening Leather Themes**: Soft, low-eye-strain parchment (`#F5EFE6` / `#FBF8F1`) in Light mode and warm leather/charcoal (`#171412` / `#211D1A`) in Dark mode, with a 3-state **System / Light Paper / Dark Journal** selector in Settings.
@@ -40,7 +40,7 @@
 - **Preloaded "Top 100 Greatest Songs of All Time"**: Pre-seeded with 100 classic tracks and a ready-to-use setlist.
 
 ### 5. GitHub Cloud App Updater (Settings)
-- **Live Version Check**: Checks `https://raw.githubusercontent.com/DavidMCoy/LyricVault/main/package.json` against the installed version (`v1.8.0`).
+- **Live Version Check**: Checks `https://raw.githubusercontent.com/DavidMCoy/LyricVault/main/package.json` against the installed version (`v1.8.2`).
 - **Direct APK Updates**: Download the latest `LyricVault.apk` directly from `https://github.com/DavidMCoy/LyricVault/raw/main/LyricVault.apk`.
 
 ---

@@ -31,6 +31,14 @@ export function getResolvedTheme(pref: ThemePreference = getThemePreference()): 
   return getSystemTheme();
 }
 
+function syncNativeBars(resolved: ResolvedTheme): void {
+  try {
+    (window as any).LyricVaultTheme?.setLightBars?.(resolved === 'light');
+  } catch {
+    // Ignore when running outside Android WebView
+  }
+}
+
 export function applyTheme(pref: ThemePreference): void {
   const content = pref === 'system' ? 'light dark' : pref;
 
@@ -55,6 +63,7 @@ export function applyTheme(pref: ThemePreference): void {
     if (tcMeta) {
       tcMeta.setAttribute('content', resolved === 'dark' ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
     }
+    syncNativeBars(resolved);
   }
 }
 
@@ -71,6 +80,7 @@ export function syncThemeMeta(): void {
   if (tcMeta) {
     tcMeta.setAttribute('content', resolved === 'dark' ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
   }
+  syncNativeBars(resolved);
 }
 
 export function subscribeToThemeChanges(callback: () => void): () => void {
